@@ -1,0 +1,361 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  name            String?
+  phone           String?
+  passwordHash    String?
+  role            UserRole  @default(CUSTOMER)
+  companyName     String?
+  tvaNumber       String?
+  isProValidated  Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  orders          Order[]
+  quotes          Quote[]
+  addresses       Address[]
+  savedVehicles   SavedVehicle[]
+  sessions        Session[]
+  accounts        Account[]
+
+  @@map("users")
+}
+
+enum UserRole {
+  CUSTOMER
+  PRO
+  ADMIN
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  userId     String
+  label      String?
+  fullName   String
+  phone      String
+  address    String
+  city       String
+  postalCode String?
+  isDefault  Boolean @default(false)
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@map("addresses")
+}
+
+model SavedVehicle {
+  id        String   @id @default(cuid())
+  userId    String
+  plate     String?
+  make      String
+  model     String
+  year      Int
+  engine    String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("saved_vehicles")
+}
+
+model VehicleMake {
+  id      String         @id @default(cuid())
+  name    String         @unique
+  logoUrl String?
+  models  VehicleModel[]
+
+  @@map("vehicle_makes")
+}
+
+model VehicleModel {
+  id     String        @id @default(cuid())
+  makeId String
+  name   String
+  years  VehicleYear[]
+
+  make VehicleMake @relation(fields: [makeId], references: [id], onDelete: Cascade)
+
+  @@unique([makeId, name])
+  @@map("vehicle_models")
+}
+
+model VehicleYear {
+  id      String @id @default(cuid())
+  modelId String
+  year    Int
+
+  model VehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+
+  @@unique([modelId, year])
+  @@map("vehicle_years")
+}
+
+model Category {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+  imageUrl    String?
+  parentId    String?
+  sortOrder   Int        @default(0)
+
+  parent   Category?  @relation("CategoryChildren", fields: [parentId], references: [id])
+  children Category[] @relation("CategoryChildren")
+  products Product[]
+
+  @@map("categories")
+}
+
+model Brand {
+  id      String    @id @default(cuid())
+  name    String    @unique
+  logoUrl String?
+  products Product[]
+
+  @@map("brands")
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  slug         String   @unique
+  name         String
+  refOem       String?
+  refInternal  String?
+  brandId      String?
+  categoryId   String?
+  priceHt      Decimal  @db.Decimal(10, 3)
+  priceTtc     Decimal  @db.Decimal(10, 3)
+  priceProHt   Decimal? @db.Decimal(10, 3)
+  stockQty     Int      @default(0)
+  description  String?  @db.Text
+  images       String[]
+  isActive     Boolean  @default(true)
+  isFeatured   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  brand                Brand?                  @relation(fields: [brandId], references: [id])
+  category             Category?               @relation(fields: [categoryId], references: [id])
+  vehicleCompatibility VehicleCompatibility[]
+  orderItems           OrderItem[]
+  quoteItems           QuoteItem[]
+
+  @@map("products")
+}
+
+model VehicleCompatibility {
+  id        String  @id @default(cuid())
+  productId String
+  make      String
+  model     String
+  yearFrom  Int?
+  yearTo    Int?
+  engine    String?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("vehicle_compatibility")
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  userId          String?
+  guestEmail      String?
+  guestName       String?
+  guestPhone      String?
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod
+  paymentStatus   PaymentStatus @default(PENDING)
+  addressId       String?
+  shippingAddress Json?
+  deliveryMode    DeliveryMode  @default(STANDARD)
+  totalHt         Decimal       @db.Decimal(10, 3)
+  totalTtc        Decimal       @db.Decimal(10, 3)
+  shippingCost    Decimal       @default(0) @db.Decimal(10, 3)
+  promoCode       String?
+  promoDiscount   Decimal       @default(0) @db.Decimal(10, 3)
+  notes           String?       @db.Text
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user    User?     @relation(fields: [userId], references: [id])
+  address Address?  @relation(fields: [addressId], references: [id])
+  items   OrderItem[]
+
+  @@map("orders")
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CARD_ONLINE
+  CASH_ON_DELIVERY
+  BANK_TRANSFER
+  CLICK_COLLECT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum DeliveryMode {
+  STANDARD
+  EXPRESS
+  CLICK_COLLECT
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  qty       Int
+  unitPrice Decimal @db.Decimal(10, 3)
+  unitPriceHt Decimal @db.Decimal(10, 3)
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@map("order_items")
+}
+
+model Quote {
+  id            String      @id @default(cuid())
+  userId        String?
+  status        QuoteStatus @default(PENDING)
+  notes         String?     @db.Text
+  companyName   String?
+  contactName   String?
+  email         String?
+  phone         String?
+  message       String?     @db.Text
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id])
+  items QuoteItem[]
+
+  @@map("quotes")
+}
+
+enum QuoteStatus {
+  PENDING
+  REVIEWED
+  ACCEPTED
+  REJECTED
+}
+
+model QuoteItem {
+  id          String  @id @default(cuid())
+  quoteId     String
+  productId   String?
+  reference   String?
+  name        String
+  qty         Int
+  notes       String?
+  vehicule    String?
+
+  quote   Quote    @relation(fields: [quoteId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id])
+
+  @@map("quote_items")
+}
+
+model Slide {
+  id          String   @id @default(cuid())
+  title       String
+  subtitle    String?
+  description String?
+  badge       String?
+  bigText     String?
+  ctaLabel    String   @default("Voir plus")
+  ctaHref     String   @default("/catalogue")
+  image       String?
+  overlayDark Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("slides")
+}
+
+model PromoCode {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  discountType String    // "percent" | "fixed"
+  discountValue Decimal  @db.Decimal(10, 3)
+  minOrderAmount Decimal? @db.Decimal(10, 3)
+  usageLimit   Int?
+  usageCount   Int       @default(0)
+  expiresAt    DateTime?
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+
+  @@map("promo_codes")
+}
+
+model Article {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?   @db.Text
+  content     String    @db.Text
+  imageUrl    String?
+  isPublished Boolean   @default(false)
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@map("articles")
+}
