@@ -91,12 +91,47 @@ npm run db:restore         # récupérer les données réelles (images comprises
 
 ## Variables d'environnement
 
-- `.env.local` pour le frontend (Next.js)
-- `backend/.env` pour le backend (NestJS)
-- `DATABASE_URL` doit être défini dans les deux
+| Fichier | Environnement | Commité ? |
+|---|---|---|
+| `.env.local` | Dev local (localhost:5432) | Non |
+| `.env.production` | Production (AWS RDS) | Non |
+| `.env.production.example` | Template prod | Oui |
+| `backend/.env` | Dev local backend | Non |
+| `backend/.env.production` | Production backend | Non |
+| `backend/.env.example` | Template backend | Oui |
+
+## Déploiement vers la production (AWS RDS)
+
+### Première fois : initialiser la base RDS
+
+```powershell
+# 1. Remplir .env.production et backend/.env.production avec le vrai mot de passe
+# 2. Pousser le schéma Prisma vers RDS
+$env:DATABASE_URL="postgresql://postgres:MOT_DE_PASSE@database-2.cluster-c3ya2kequ5o5.eu-north-1.rds.amazonaws.com:5432/pieces_auto_db?sslmode=require"
+npx prisma db push --schema=prisma/schema.prisma
+
+# 3. Seeder la base RDS
+npx ts-node --project tsconfig.seed.json prisma/seed.ts
+
+# 4. (Optionnel) Migrer les données locales vers RDS
+npm run db:backup                          # backup local
+$env:DATABASE_URL="postgresql://postgres:MOT_DE_PASSE@..."
+npx ts-node --project tsconfig.seed.json scripts/restore.ts
+```
+
+### Switcher entre dev et prod
+
+```powershell
+# Dev (local)
+$env:DATABASE_URL="postgresql://postgres:Ff21041985*!@localhost:5432/pieces_auto_db"
+
+# Prod (RDS)
+$env:DATABASE_URL="postgresql://postgres:MOT_DE_PASSE@database-2.cluster-c3ya2kequ5o5.eu-north-1.rds.amazonaws.com:5432/pieces_auto_db?sslmode=require"
+```
 
 ## Notes importantes
 
 - Les backups sont dans `/backups/` (ignoré par git, local uniquement)
 - Le seed (`prisma/seed.ts`) inclut les images produits — `db:reset` les restaure aussi
 - Le script `scripts/fix-product-images.ts` permet de réassigner les images sans reset
+- RDS host prod : `database-2.cluster-c3ya2kequ5o5.eu-north-1.rds.amazonaws.com` (eu-north-1)
