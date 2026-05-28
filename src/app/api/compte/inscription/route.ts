@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
         email,
         passwordHash: hashed,
         phone: phone || undefined,
-        role: role === 'PRO' ? 'PRO' : 'CUSTOMER',
+        role: role === 'PRO' ? 'PRO' : 'CLIENT',
       },
     })
 

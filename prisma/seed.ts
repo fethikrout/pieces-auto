@@ -303,7 +303,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 28.5, priceTtc: 33.9, priceProHt: 22.0, stockQty: 15, isFeatured: true,
       description: 'Plaquettes de frein avant pour Peugeot 307 1.4 1.6 2.0 HDI. Semi-métallique haute performance.',
-      images: ['/images/products/plaquettes-307.jpg'],
+      images: ['/images/products/Pieces_Auto/Freinage/Kit_Disques_Plaquettes_Frein.png'],
     },
     {
       slug: 'plaquettes-frein-avant-renault-clio-brembo',
@@ -312,7 +312,7 @@ async function main() {
       brand: 'Brembo', category: 'freinage',
       priceHt: 32.0, priceTtc: 38.1, priceProHt: 25.0, stockQty: 20, isFeatured: true,
       description: 'Plaquettes frein avant Renault Clio III 1.2 1.4 1.6. Brembo, qualité d\'origine.',
-      images: ['/images/products/plaquettes-clio3.jpg'],
+      images: ['/images/products/Pieces_Auto/Freinage/Frein_Brembo_Jaune.png', '/images/products/Pieces_Auto/Freinage/Frein_Brembo_Jaune_2.png'],
     },
     {
       slug: 'plaquettes-frein-arriere-vw-golf-iv-bosch',
@@ -321,7 +321,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 24.0, priceTtc: 28.6, priceProHt: 19.0, stockQty: 18,
       description: 'Plaquettes frein arrière Volkswagen Golf IV Polo Seat Ibiza. Ref Bosch BP1233.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Frein_Brembo_Jaune.png'],
     },
     {
       slug: 'disque-frein-avant-renault-megane-ii-brembo',
@@ -330,7 +330,7 @@ async function main() {
       brand: 'Brembo', category: 'freinage',
       priceHt: 42.0, priceTtc: 50.0, priceProHt: 34.0, stockQty: 12, isFeatured: true,
       description: 'Disque de frein avant ventilé Renault Mégane II Ø 280mm. Brembo.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Kit_Freinage_Haute_Performance.png'],
     },
     {
       slug: 'disque-frein-avant-peugeot-206-bosch',
@@ -339,7 +339,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 35.0, priceTtc: 41.7, priceProHt: 28.0, stockQty: 22,
       description: 'Disque de frein avant Peugeot 206 1.1 1.4 1.6. Diamètre 266mm. Plein.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Kit_Disques_Plaquettes_Frein.png'],
     },
     {
       slug: 'kit-freins-arriere-dacia-logan',
@@ -348,7 +348,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 19.5, priceTtc: 23.2, priceProHt: 15.0, stockQty: 30,
       description: 'Mâchoires de frein arrière tambour Dacia Logan Sandero. Kit complet.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Kit_Freinage_Haute_Performance.png'],
     },
     {
       slug: 'plaquettes-frein-avant-toyota-yaris-brembo',
@@ -357,7 +357,7 @@ async function main() {
       brand: 'Brembo', category: 'freinage',
       priceHt: 30.0, priceTtc: 35.7, priceProHt: 23.5, stockQty: 16,
       description: 'Plaquettes frein avant Toyota Yaris 2005-2014 1.0 1.3 1.4D.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Plaquettes_Frein_Toyota_Yaris.png'],
     },
     {
       slug: 'disque-frein-avant-hyundai-i30-bosch',
@@ -366,7 +366,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 38.0, priceTtc: 45.2, priceProHt: 30.0, stockQty: 10,
       description: 'Disque frein avant Hyundai i30 1.4 1.6 CRDI. Ventilé Ø 300mm.',
-      images: [],
+      images: ['/images/products/Freinage/etriedefrein2.png', '/images/products/Freinage/etriedefrein4.png'],
     },
     {
       slug: 'liquide-frein-dot4-bosch',
@@ -375,7 +375,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 8.5, priceTtc: 10.1, priceProHt: 6.5, stockQty: 50,
       description: 'Liquide de frein DOT4 haute performance 500ml. Convient à tous véhicules.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Liquide_Frein_DOT4_Bosch.png'],
     },
     {
       slug: 'cylindre-roue-arriere-peugeot-206-bosch',
@@ -384,7 +384,7 @@ async function main() {
       brand: 'Bosch', category: 'freinage',
       priceHt: 14.0, priceTtc: 16.7, priceProHt: 11.0, stockQty: 25,
       description: 'Cylindre de roue arrière Peugeot 206 1.1 1.4 1.6 2001-2009.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Freinage/Cylindre_Roue_Arriere_Peugeot_206.png'],
     },
 
     // ─── FILTRES (10) ─────────────────────────────────────────────
@@ -395,7 +395,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 7.5, priceTtc: 8.9, priceProHt: 5.8, stockQty: 42, isFeatured: true,
       description: 'Filtre à huile Renault Clio II III Mégane II III. Moteurs 1.4 1.6 1.5 dCi.',
-      images: ['/images/products/filtre-huile-renault.jpg'],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Air_Renault_Clio_Megane.png'],
     },
     {
       slug: 'filtre-air-peugeot-206-207-mann',
@@ -404,7 +404,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 9.0, priceTtc: 10.7, priceProHt: 7.0, stockQty: 35, isFeatured: true,
       description: 'Filtre à air moteur Peugeot 206 207 1.1 1.4 1.6 essence et diesel.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Air_Peugeot_206_207.png'],
     },
     {
       slug: 'filtre-habitacle-vw-golf-v-mann',
@@ -413,7 +413,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 11.0, priceTtc: 13.1, priceProHt: 8.5, stockQty: 28,
       description: 'Filtre habitacle antiallergique VW Golf V Passat B6 Audi A3. Anti-pollen.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Admission_Performance.png'],
     },
     {
       slug: 'filtre-carburant-diesel-renault-megane-bosch',
@@ -422,7 +422,7 @@ async function main() {
       brand: 'Bosch', category: 'filtres',
       priceHt: 13.5, priceTtc: 16.1, priceProHt: 10.5, stockQty: 20,
       description: 'Filtre carburant diesel Renault Mégane II III 1.5 1.9 2.0 dCi.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Regulateur_Carburant.png'],
     },
     {
       slug: 'filtre-air-toyota-yaris-mann',
@@ -431,7 +431,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 8.0, priceTtc: 9.5, priceProHt: 6.2, stockQty: 32,
       description: 'Filtre à air Toyota Yaris 1.0 1.3 1999-2014. Filtration haute efficacité.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Admission_Performance_2.png'],
     },
     // ─── PEINTURE (Maxmayer) ─────────────────────────────────────
     {
@@ -441,7 +441,7 @@ async function main() {
       brand: 'Maxmayer', category: 'carrosserie',
       priceHt: 12.0, priceTtc: 14.4, priceProHt: 9.0, stockQty: 50, isFeatured: true,
       description: 'Peinture aérosol 500ml Maxmayer pour retouches carrosserie - finition brillante.',
-      images: ['/images/products/peinture-maxmayer-rouge-500ml.jpg'],
+      images: ['/images/products/Carrosserie/Peinture-voiture-axmayer.png'],
     },
     {
       slug: 'filtre-huile-vw-golf-iv-mann',
@@ -450,7 +450,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 8.5, priceTtc: 10.1, priceProHt: 6.5, stockQty: 40,
       description: 'Filtre huile VW Golf IV Polo Passat moteurs 1.9 TDI 2.0 TDI.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Refroidisseur_Huile_Moteur.png'],
     },
     {
       slug: 'filtre-habitacle-hyundai-i20-mann',
@@ -459,7 +459,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 10.0, priceTtc: 11.9, priceProHt: 7.8, stockQty: 25,
       description: 'Filtre habitacle Hyundai i20 i30 Kia Rio Ceed 2007-2014.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Admission_Performance.png'],
     },
     {
       slug: 'filtre-carburant-peugeot-307-bosch',
@@ -468,7 +468,7 @@ async function main() {
       brand: 'Bosch', category: 'filtres',
       priceHt: 12.0, priceTtc: 14.3, priceProHt: 9.5, stockQty: 22,
       description: 'Filtre carburant Peugeot 307 308 Citroën C4 1.6 2.0 HDI.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Regulateur_Carburant.png'],
     },
     {
       slug: 'filtre-air-hyundai-elantra-mann',
@@ -477,7 +477,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 9.5, priceTtc: 11.3, priceProHt: 7.3, stockQty: 18,
       description: 'Filtre à air Hyundai Elantra Accent 1.4 1.6 2000-2011.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Admission_Performance_2.png'],
     },
     {
       slug: 'filtre-huile-toyota-corolla-mann',
@@ -486,7 +486,7 @@ async function main() {
       brand: 'Mann Filter', category: 'filtres',
       priceHt: 8.0, priceTtc: 9.5, priceProHt: 6.2, stockQty: 38,
       description: 'Filtre à huile Toyota Corolla Yaris Avensis 1.4 1.6 1.8 2000-2012.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Filtration/Filtre_Air_Renault_Clio_Megane.png'],
     },
 
     // ─── MOTEUR (10) ──────────────────────────────────────────────
@@ -497,7 +497,7 @@ async function main() {
       brand: 'Mahle', category: 'moteur',
       priceHt: 45.0, priceTtc: 53.6, priceProHt: 36.0, stockQty: 8, isFeatured: true,
       description: 'Joint de culasse Peugeot 206 207 Citroën C3 moteur 1.4 8V TU3JP.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Bleu.png'],
     },
     {
       slug: 'courroie-distribution-renault-clio-15dci-gates',
@@ -506,7 +506,7 @@ async function main() {
       brand: 'Gates', category: 'moteur',
       priceHt: 22.0, priceTtc: 26.2, priceProHt: 17.5, stockQty: 15, isFeatured: true,
       description: 'Courroie de distribution Renault Clio III Mégane II Logan 1.5 dCi K9K.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_Performance.png'],
     },
     {
       slug: 'kit-distribution-vw-golf-iv-19tdi-gates',
@@ -515,7 +515,7 @@ async function main() {
       brand: 'Gates', category: 'moteur',
       priceHt: 85.0, priceTtc: 101.2, priceProHt: 68.0, stockQty: 6,
       description: 'Kit complet distribution VW Golf IV Passat Audi A3 1.9 TDI. Comprend courroie + galet + tendeur.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge.png', '/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge_2.png'],
     },
     {
       slug: 'bougie-allumage-ngk-peugeot-307-16',
@@ -524,7 +524,7 @@ async function main() {
       brand: 'NGK', category: 'moteur',
       priceHt: 6.5, priceTtc: 7.7, priceProHt: 5.0, stockQty: 60, isFeatured: true,
       description: 'Bougie NGK BKR5EK pour Peugeot 307 308 1.6 16V. Vendu à l\'unité.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Bleu.png'],
     },
     {
       slug: 'pompe-huile-renault-megane-ii-febi',
@@ -533,7 +533,7 @@ async function main() {
       brand: 'Febi', category: 'moteur',
       priceHt: 55.0, priceTtc: 65.5, priceProHt: 44.0, stockQty: 5,
       description: 'Pompe à huile moteur Renault Mégane II Scénic II 1.6 16V K4M.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge.png'],
     },
     {
       slug: 'kit-joint-moteur-toyota-corolla-18-mahle',
@@ -542,7 +542,7 @@ async function main() {
       brand: 'Mahle', category: 'moteur',
       priceHt: 38.0, priceTtc: 45.2, priceProHt: 30.0, stockQty: 7,
       description: 'Kit joint moteur complet Toyota Corolla 1.8 1ZZ-FE 2000-2007.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge_2.png'],
     },
     {
       slug: 'bougie-prechauffage-diesel-bosch',
@@ -551,7 +551,7 @@ async function main() {
       brand: 'Bosch', category: 'moteur',
       priceHt: 12.0, priceTtc: 14.3, priceProHt: 9.5, stockQty: 45,
       description: 'Bougie de préchauffage universelle Bosch GLP001. Peugeot Renault Citroën diesel.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Bleu.png'],
     },
     {
       slug: 'kit-distribution-peugeot-307-20hdi-gates',
@@ -560,7 +560,7 @@ async function main() {
       brand: 'Gates', category: 'moteur',
       priceHt: 95.0, priceTtc: 113.1, priceProHt: 76.0, stockQty: 4,
       description: 'Kit distribution complet Peugeot 307 308 Citroën C4 2.0 HDI DW10.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_Performance.png', '/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge.png'],
     },
     {
       slug: 'joint-spi-vilebrequin-renault-15dci-mahle',
@@ -569,7 +569,7 @@ async function main() {
       brand: 'Mahle', category: 'moteur',
       priceHt: 8.5, priceTtc: 10.1, priceProHt: 6.5, stockQty: 20,
       description: 'Joint spi vilebrequin avant/arrière Renault 1.5 dCi K9K Logan Clio Mégane.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Bleu.png'],
     },
     {
       slug: 'segment-moteur-peugeot-206-14-mahle',
@@ -578,7 +578,7 @@ async function main() {
       brand: 'Mahle', category: 'moteur',
       priceHt: 28.0, priceTtc: 33.3, priceProHt: 22.0, stockQty: 10,
       description: 'Jeu de segments piston Peugeot 206 207 Citroën C3 1.4 8V TU3.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Moteur/Moteur_V8_Rouge_2.png'],
     },
 
     // ─── SUSPENSION (10) ──────────────────────────────────────────
@@ -589,7 +589,7 @@ async function main() {
       brand: 'Monroe', category: 'suspension',
       priceHt: 65.0, priceTtc: 77.4, priceProHt: 52.0, stockQty: 8, isFeatured: true,
       description: 'Amortisseur avant Peugeot 206 1.1 1.4 1.6 2.0. Monroe Reflex.',
-      images: [],
+      images: ['/images/products/Suspension/amortisseur1.png', '/images/products/Suspension/amortisseur2.png'],
     },
     {
       slug: 'amortisseur-arriere-renault-clio-ii-monroe',
@@ -598,7 +598,7 @@ async function main() {
       brand: 'Monroe', category: 'suspension',
       priceHt: 55.0, priceTtc: 65.5, priceProHt: 44.0, stockQty: 10,
       description: 'Amortisseur arrière Renault Clio II 1.2 1.4 1.6 1998-2005.',
-      images: [],
+      images: ['/images/products/Suspension/amortisseur3.png'],
     },
     {
       slug: 'rotule-direction-vw-golf-iv-febi',
@@ -607,7 +607,7 @@ async function main() {
       brand: 'Febi', category: 'suspension',
       priceHt: 18.0, priceTtc: 21.4, priceProHt: 14.0, stockQty: 20,
       description: 'Rotule de direction VW Golf IV Polo IV Seat Ibiza Skoda Octavia.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Train_Arriere_Performance.png'],
     },
     {
       slug: 'silent-bloc-avant-renault-megane-ii-febi',
@@ -616,7 +616,7 @@ async function main() {
       brand: 'Febi', category: 'suspension',
       priceHt: 12.0, priceTtc: 14.3, priceProHt: 9.5, stockQty: 30,
       description: 'Silent bloc bras de suspension avant Renault Mégane II 2002-2009.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Train_Arriere_Performance.png'],
     },
     {
       slug: 'amortisseur-avant-vw-golf-v-sachs',
@@ -625,7 +625,7 @@ async function main() {
       brand: 'Sachs', category: 'suspension',
       priceHt: 78.0, priceTtc: 92.8, priceProHt: 62.0, stockQty: 6, isFeatured: true,
       description: 'Amortisseur avant VW Golf V Golf VI Audi A3 Sachs.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Combine_Filete_Performance.png', '/images/products/Pieces_Auto/Suspension/Suspension_Coilover.png'],
     },
     {
       slug: 'ressort-helicoidaux-avant-peugeot-307-monroe',
@@ -634,7 +634,7 @@ async function main() {
       brand: 'Monroe', category: 'suspension',
       priceHt: 42.0, priceTtc: 50.0, priceProHt: 34.0, stockQty: 12,
       description: 'Jeu de 2 ressorts hélicoïdaux avant Peugeot 307 2001-2008.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Suspension_Coilover.png'],
     },
     {
       slug: 'rotule-direction-ford-focus-ii-febi',
@@ -643,7 +643,7 @@ async function main() {
       brand: 'Febi', category: 'suspension',
       priceHt: 16.0, priceTtc: 19.0, priceProHt: 12.5, stockQty: 22,
       description: 'Rotule de direction Ford Focus II C-Max 2004-2011.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Train_Arriere_Performance_2.png'],
     },
     {
       slug: 'amortisseur-arriere-toyota-corolla-monroe',
@@ -652,7 +652,7 @@ async function main() {
       brand: 'Monroe', category: 'suspension',
       priceHt: 60.0, priceTtc: 71.4, priceProHt: 48.0, stockQty: 9,
       description: 'Amortisseur arrière Toyota Corolla E12 1.4 1.6 1.8 2000-2007.',
-      images: [],
+      images: ['/images/products/Suspension/amortisseur2.png'],
     },
     {
       slug: 'kit-silent-bloc-hyundai-i30-febi',
@@ -661,7 +661,7 @@ async function main() {
       brand: 'Febi', category: 'suspension',
       priceHt: 22.0, priceTtc: 26.2, priceProHt: 17.5, stockQty: 16,
       description: 'Kit silent bloc bras suspension avant Hyundai i30 Kia Ceed 2007-2012.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Train_Arriere_Performance_2.png'],
     },
     {
       slug: 'rotule-suspension-citroen-c3-febi',
@@ -670,7 +670,7 @@ async function main() {
       brand: 'Febi', category: 'suspension',
       priceHt: 14.0, priceTtc: 16.7, priceProHt: 11.0, stockQty: 24,
       description: 'Rotule inférieure suspension avant Citroën C3 Peugeot 206 2002-2010.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Suspension/Kit_Train_Arriere_Performance.png'],
     },
 
     // ─── ELECTRICITE (10) ─────────────────────────────────────────
@@ -773,7 +773,7 @@ async function main() {
       brand: 'SKF', category: 'transmission',
       priceHt: 28.0, priceTtc: 33.3, priceProHt: 22.0, stockQty: 18, isFeatured: true,
       description: 'Roulement de roue avant Peugeot 206 207 Citroën C3. SKF VKBA3473.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Kit_Entretien/Kit_Entretien_Renault_Clio.png'],
     },
     {
       slug: 'kit-embrayage-peugeot-307-16-sachs',
@@ -782,7 +782,7 @@ async function main() {
       brand: 'Sachs', category: 'transmission',
       priceHt: 120.0, priceTtc: 142.8, priceProHt: 96.0, stockQty: 5, isFeatured: true,
       description: 'Kit embrayage Peugeot 307 308 1.6 HDI. Disque + plateau + butée.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Embrayage/Kit_Embrayage_Performance.png', '/images/products/Pieces_Auto/Embrayage/Kit_Embrayage_Performance_2.png'],
     },
     {
       slug: 'kit-embrayage-renault-megane-ii-sachs',
@@ -791,7 +791,7 @@ async function main() {
       brand: 'Sachs', category: 'transmission',
       priceHt: 110.0, priceTtc: 130.9, priceProHt: 88.0, stockQty: 6,
       description: 'Kit embrayage Renault Mégane II 1.5 dCi K9K. Disque + plateau + butée.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Embrayage/Kit_Embrayage_Performance.png'],
     },
     {
       slug: 'roulement-roue-arriere-vw-golf-iv-skf',
@@ -800,7 +800,7 @@ async function main() {
       brand: 'SKF', category: 'transmission',
       priceHt: 32.0, priceTtc: 38.1, priceProHt: 25.0, stockQty: 14,
       description: 'Roulement roue arrière VW Golf IV Passat Seat Leon. SKF.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Kit_Entretien/Kit_Entretien_Complet_VW.png'],
     },
     {
       slug: 'demi-arbre-peugeot-206-gauche-febi',
@@ -854,7 +854,7 @@ async function main() {
       brand: 'Sachs', category: 'transmission',
       priceHt: 95.0, priceTtc: 113.1, priceProHt: 76.0, stockQty: 8,
       description: 'Kit embrayage Dacia Logan Sandero Renault Clio 1.4 1.6. Disque + plateau + butée.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Embrayage/Kit_Embrayage_Performance_2.png'],
     },
 
     // ─── REFROIDISSEMENT (10) ─────────────────────────────────────
@@ -1058,7 +1058,7 @@ async function main() {
       brand: 'Bosch', category: 'echappement',
       priceHt: 55.0, priceTtc: 65.5, priceProHt: 44.0, stockQty: 6,
       description: 'Silencieux arrière Renault Clio III 1.2 1.4 2005-2012.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Echappement/Silencieux_Arriere_Peugeot_307.png'],
     },
     {
       slug: 'tuyau-intermediaire-vw-golf-iv-19tdi',
@@ -1067,7 +1067,7 @@ async function main() {
       brand: 'Febi', category: 'echappement',
       priceHt: 42.0, priceTtc: 50.0, priceProHt: 34.0, stockQty: 7,
       description: 'Tuyau intermédiaire ligne d\'échappement VW Golf IV 1.9 TDI.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Echappement/Tuyau_Intermediaire_VW_Golf4.png'],
     },
     {
       slug: 'silencieux-arriere-peugeot-307-20hdi',
@@ -1076,7 +1076,7 @@ async function main() {
       brand: 'Bosch', category: 'echappement',
       priceHt: 65.0, priceTtc: 77.4, priceProHt: 52.0, stockQty: 5,
       description: 'Silencieux arrière Peugeot 307 2.0 HDI 110. 2001-2008.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Echappement/Silencieux_Arriere_Peugeot_307.png'],
     },
     {
       slug: 'fap-filtre-particules-peugeot-308-16hdi',
@@ -1094,7 +1094,7 @@ async function main() {
       brand: 'Febi', category: 'echappement',
       priceHt: 75.0, priceTtc: 89.3, priceProHt: 60.0, stockQty: 3,
       description: 'Collecteur échappement + joints Renault Mégane II 1.5 1.9 dCi.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Echappement/Collecteur_Echappement_Renault_Megane2.png'],
     },
     {
       slug: 'silencieux-avant-toyota-yaris',
@@ -1103,7 +1103,7 @@ async function main() {
       brand: 'Febi', category: 'echappement',
       priceHt: 45.0, priceTtc: 53.6, priceProHt: 36.0, stockQty: 6,
       description: 'Silencieux avant (1er volume) Toyota Yaris 1.0 1.3 1999-2005.',
-      images: [],
+      images: ['/images/products/Pieces_Auto/Echappement/Silencieux_Arriere_Peugeot_307.png'],
     },
     {
       slug: 'sonde-lambda-amont-vw-golf-v-bosch',
@@ -1141,7 +1141,7 @@ async function main() {
       brand: 'Brembo', category: 'moto',
       priceHt: 22.0, priceTtc: 26.2, priceProHt: 17.5, stockQty: 30, isFeatured: true,
       description: 'Plaquettes frein moto avant organiques Brembo. Universelles standard.',
-      images: [],
+      images: ['/images/products/Moto/1779462552752-d58hnvph5h7.png'],
     },
     {
       slug: 'chaine-transmission-moto-520-dayco',
@@ -1186,7 +1186,7 @@ async function main() {
       brand: 'Brembo', category: 'moto',
       priceHt: 55.0, priceTtc: 65.5, priceProHt: 44.0, stockQty: 10,
       description: 'Disque de frein avant Brembo 240mm. 125cc-250cc.',
-      images: [],
+      images: ['/images/products/Moto/1779462559770-qtrv3qpsfy.png'],
     },
     {
       slug: 'amortisseur-arriere-moto-universal-monroe',
@@ -1195,7 +1195,7 @@ async function main() {
       brand: 'Monroe', category: 'moto',
       priceHt: 45.0, priceTtc: 53.6, priceProHt: 36.0, stockQty: 8,
       description: 'Amortisseur arrière universel moto 310-340mm réglable. Monroe.',
-      images: [],
+      images: ['/images/products/Moto/1779462569711-ddp399oav4p.png'],
     },
     {
       slug: 'cable-embrayage-moto-universel',
@@ -1236,7 +1236,7 @@ async function main() {
     }
     await prisma.product.upsert({
       where: { slug: p.slug },
-      update: {},
+      update: { images: p.images },
       create: {
         slug: p.slug,
         name: p.name,

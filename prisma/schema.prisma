@@ -13,7 +13,7 @@ model User {
   name            String?
   phone           String?
   passwordHash    String?
-  role            UserRole  @default(CUSTOMER)
+  role            UserRole  @default(CLIENT)
   companyName     String?
   tvaNumber       String?
   isProValidated  Boolean   @default(false)
@@ -31,9 +31,10 @@ model User {
 }
 
 enum UserRole {
-  CUSTOMER
+  CLIENT
   PRO
   ADMIN
+  WEBMASTER
 }
 
 model Account {
@@ -92,6 +93,9 @@ model SavedVehicle {
   model     String
   year      Int
   engine    String?
+  engineId  String?
+  isDefault Boolean  @default(false)
+  label     String?
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -125,10 +129,27 @@ model VehicleYear {
   modelId String
   year    Int
 
-  model VehicleModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  model   VehicleModel    @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  engines VehicleEngine[]
 
   @@unique([modelId, year])
   @@map("vehicle_years")
+}
+
+model VehicleEngine {
+  id           String  @id @default(cuid())
+  yearId       String
+  code         String
+  displacement Int?
+  fuel         String
+  power        Int?
+  kw           Int?
+  gearbox      String?
+
+  year VehicleYear @relation(fields: [yearId], references: [id], onDelete: Cascade)
+
+  @@unique([yearId, code])
+  @@map("vehicle_engines")
 }
 
 model Category {
@@ -170,6 +191,7 @@ model Product {
   stockQty     Int      @default(0)
   description  String?  @db.Text
   images       String[]
+  origin       String?
   isActive     Boolean  @default(true)
   isFeatured   Boolean  @default(false)
   createdAt    DateTime @default(now())

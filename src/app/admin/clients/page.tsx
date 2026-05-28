@@ -1,19 +1,24 @@
 import { prisma } from '@/lib/prisma'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 import Link from 'next/link'
 import { Users } from 'lucide-react'
+import RoleSelector from './RoleSelector'
 
-export const metadata = { title: 'Clients — Admin' }
+export const metadata = { title: 'Utilisateurs — Admin' }
 
 const ROLE_LABELS: Record<string, string> = {
-  CUSTOMER: 'Client',
+  CLIENT: 'Client',
   PRO: 'Professionnel',
   ADMIN: 'Admin',
+  WEBMASTER: 'Webmaster',
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  CUSTOMER: 'bg-blue-100 text-blue-700',
+  CLIENT: 'bg-blue-100 text-blue-700',
   PRO: 'bg-purple-100 text-purple-700',
   ADMIN: 'bg-yellow-100 text-yellow-700',
+  WEBMASTER: 'bg-red-100 text-red-700',
 }
 
 export default async function AdminClientsPage({
@@ -21,6 +26,9 @@ export default async function AdminClientsPage({
 }: {
   searchParams: { page?: string; search?: string }
 }) {
+  const session = await getServerSession(authOptions)
+  const callerRole = (session?.user as any)?.role as string
+
   const page = parseInt(searchParams.page || '1')
   const search = searchParams.search || ''
   const limit = 20
@@ -31,11 +39,11 @@ export default async function AdminClientsPage({
     { email: { contains: search, mode: 'insensitive' } },
   ]
 
-  const [customers, total] = await Promise.all([
+  const [users, total] = await Promise.all([
     prisma.user.findMany({
       where,
       include: { _count: { select: { orders: true } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: [{ role: 'asc' }, { createdAt: 'desc' }],
       skip: (page - 1) * limit,
       take: limit,
     }),
@@ -47,11 +55,10 @@ export default async function AdminClientsPage({
   return (
     <div className="p-6">
       <div className="mb-6">
-        <h1 className="text-2xl font-black text-gray-900">Clients</h1>
-        <p className="text-sm text-gray-500">{total} client(s) inscrit(s)</p>
+        <h1 className="text-2xl font-black text-gray-900">Utilisateurs</h1>
+        <p className="text-sm text-gray-500">{total} utilisateur(s) inscrit(s)</p>
       </div>
 
-      {/* Recherche */}
       <form method="get" className="flex gap-3 mb-6">
         <input
           name="search"
@@ -69,17 +76,17 @@ export default async function AdminClientsPage({
         )}
       </form>
 
-      {customers.length === 0 ? (
+      {users.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 py-20 text-center">
           <Users className="h-12 w-12 text-gray-200 mx-auto mb-3" />
-          <p className="text-gray-400">Aucun client trouvé</p>
+          <p className="text-gray-400">Aucun utilisateur trouvé</p>
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-gray-100 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-gray-100 bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wide">
-                <th className="text-left px-4 py-3">Client</th>
+                <th className="text-left px-4 py-3">Utilisateur</th>
                 <th className="text-left px-4 py-3">Email</th>
                 <th className="text-left px-4 py-3">Téléphone</th>
                 <th className="text-center px-4 py-3">Rôle</th>
@@ -88,27 +95,33 @@ export default async function AdminClientsPage({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50">
-              {customers.map(customer => (
-                <tr key={customer.id} className="hover:bg-gray-50 transition-colors">
+              {users.map(user => (
+                <tr key={user.id} className="hover:bg-gray-50 transition-colors">
                   <td className="px-4 py-3">
-                    <div className="font-medium text-gray-900">{customer.name || '—'}</div>
-                    {customer.companyName && (
-                      <div className="text-xs text-gray-400">{customer.companyName}</div>
+                    <div className="font-medium text-gray-900">{user.name || '—'}</div>
+                    {user.companyName && (
+                      <div className="text-xs text-gray-400">{user.companyName}</div>
                     )}
                   </td>
-                  <td className="px-4 py-3 text-gray-600">{customer.email}</td>
-                  <td className="px-4 py-3 text-gray-500">{customer.phone || '—'}</td>
+                  <td className="px-4 py-3 text-gray-600">{user.email}</td>
+                  <td className="px-4 py-3 text-gray-500">{user.phone || '—'}</td>
                   <td className="px-4 py-3 text-center">
-                    <span className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${ROLE_COLORS[customer.role] || 'bg-gray-100 text-gray-500'}`}>
-                      {ROLE_LABELS[customer.role] || customer.role}
-                      {customer.role === 'PRO' && !customer.isProValidated && ' (non validé)'}
-                    </span>
+                    <RoleSelector
+                      userId={user.id}
+                      currentRole={user.role}
+                      callerRole={callerRole}
+                      roleLabels={ROLE_LABELS}
+                      roleColors={ROLE_COLORS}
+                    />
+                    {user.role === 'PRO' && !user.isProValidated && (
+                      <div className="text-xs text-orange-500 mt-0.5">non validé</div>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-center font-medium text-gray-700">
-                    {customer._count.orders}
+                    {user._count.orders}
                   </td>
                   <td className="px-4 py-3 text-gray-500">
-                    {new Date(customer.createdAt).toLocaleDateString('fr-FR')}
+                    {new Date(user.createdAt).toLocaleDateString('fr-FR')}
                   </td>
                 </tr>
               ))}

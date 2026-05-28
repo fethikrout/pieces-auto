@@ -36,6 +36,7 @@
     "../../../../AppData/Local/next-build/pieces-auto/types/**/*.ts"
   ],
   "exclude": [
-    "node_modules"
+    "node_modules",
+    "backend"
   ]
 }

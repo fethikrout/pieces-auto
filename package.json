@@ -11,8 +11,12 @@
     "db:migrate": "npx prisma migrate dev",
     "db:push": "npx prisma db push",
     "db:seed": "npx ts-node --project tsconfig.seed.json prisma/seed.ts",
+    "db:seed-search": "npx ts-node --project tsconfig.seed.json prisma/seed-search.ts",
+    "db:seed-all": "npm run db:seed && npm run db:seed-search",
     "db:studio": "npx prisma studio",
-    "db:reset": "npx prisma migrate reset"
+    "db:reset": "npx prisma migrate reset",
+    "db:backup": "npx ts-node --project tsconfig.seed.json scripts/backup.ts",
+    "db:restore": "npx ts-node --project tsconfig.seed.json scripts/restore.ts"
   },
   "prisma": {
     "seed": "ts-node --project tsconfig.seed.json prisma/seed.ts"

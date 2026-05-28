@@ -5,7 +5,8 @@ import AdminSidebar from '@/components/admin/AdminSidebar'
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions)
-  if (!session || (session.user as any).role !== 'ADMIN') {
+  const role = (session?.user as any)?.role
+  if (!session || !['ADMIN', 'WEBMASTER'].includes(role)) {
     redirect('/compte/connexion?callbackUrl=%2Fadmin')
   }
 

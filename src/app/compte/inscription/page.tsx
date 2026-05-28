@@ -17,7 +17,7 @@ function InscriptionContent() {
     telephone: '',
     password: '',
     confirm: '',
-    role: isPro ? 'PRO' : 'CUSTOMER',
+    role: isPro ? 'PRO' : 'CLIENT',
     societe: '',
     matriculeFiscal: '',
   })
@@ -99,7 +99,7 @@ function InscriptionContent() {
 
         {isPro && (
           <div className="flex gap-2 mb-5">
-            {(['CUSTOMER', 'PRO'] as const).map(r => (
+            {(['CLIENT', 'PRO'] as const).map(r => (
               <button
                 key={r}
                 type="button"
@@ -108,7 +108,7 @@ function InscriptionContent() {
                   form.role === r ? 'bg-[#f5c200] text-black' : 'bg-gray-100 text-gray-500 hover:bg-gray-200'
                 }`}
               >
-                {r === 'CUSTOMER' ? 'Particulier' : 'Professionnel'}
+                {r === 'CLIENT' ? 'Particulier' : 'Professionnel'}
               </button>
             ))}
           </div>

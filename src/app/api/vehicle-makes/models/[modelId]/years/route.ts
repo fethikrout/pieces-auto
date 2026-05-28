@@ -1,14 +1,5 @@
-import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+import { NextRequest } from 'next/server'
+import { publicProxy } from '@/lib/backend'
 
-export async function GET(_req: Request, { params }: { params: { modelId: string } }) {
-  try {
-    const years = await prisma.vehicleYear.findMany({
-      where: { modelId: params.modelId },
-      orderBy: { year: 'desc' },
-    })
-    return NextResponse.json(years)
-  } catch {
-    return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 })
-  }
-}
+export const GET = (req: NextRequest, { params }: { params: { modelId: string } }) =>
+  publicProxy('GET', `/vehicles/models/${params.modelId}/years`, req, '')

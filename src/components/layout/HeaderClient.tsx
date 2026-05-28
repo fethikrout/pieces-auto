@@ -13,6 +13,9 @@ export default function HeaderClient({ serviceLinks }: { serviceLinks: ServiceLi
   const [mobileOpen, setMobileOpen] = useState(false)
   const { data: session } = useSession()
   const { count } = useCart()
+  const role = (session?.user as any)?.role as string | undefined
+  const isAdmin = role === 'ADMIN' || role === 'WEBMASTER'
+  const accountHref = isAdmin ? '/admin' : (session ? '/compte' : '/compte/connexion')
 
   const navLinks = [
     { href: '/catalogue', label: 'Catalogue' },
@@ -68,12 +71,12 @@ export default function HeaderClient({ serviceLinks }: { serviceLinks: ServiceLi
         {/* Nav icons */}
         <div className="flex items-center gap-3">
           <Link
-            href={session ? '/compte' : '/compte/connexion'}
+            href={accountHref}
             className="flex items-center gap-1 text-black hover:text-[#f5c200] transition-colors text-sm"
           >
             <User className="h-5 w-5" />
             <span className="hidden md:block">
-              {session ? session.user?.name?.split(' ')[0] : 'Compte'}
+              {session ? (isAdmin ? 'Admin' : session.user?.name?.split(' ')[0]) : 'Compte'}
             </span>
           </Link>
 

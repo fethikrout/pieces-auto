@@ -11,6 +11,8 @@ export const metadata = { title: 'Mon compte' }
 export default async function ComptePage() {
   const session = await getServerSession(authOptions)
   if (!session) redirect('/compte/connexion')
+  const role = (session.user as any).role
+  if (role === 'ADMIN' || role === 'WEBMASTER') redirect('/admin')
 
   const userId = (session.user as any).id
 

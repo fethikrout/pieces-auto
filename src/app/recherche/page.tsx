@@ -32,14 +32,20 @@ function RechercheContent() {
   const [selectedYear, setSelectedYear] = useState('')
 
   useEffect(() => {
-    fetch('/api/vehicle-makes').then(r => r.json()).then(setMakes)
+    fetch('/api/vehicle-makes')
+      .then(r => r.json())
+      .then(data => setMakes(Array.isArray(data) ? data : []))
+      .catch(() => setMakes([]))
   }, [])
 
   useEffect(() => {
     if (!selectedMake) { setModels([]); setSelectedModel(''); return }
     const make = makes.find(m => m.name === selectedMake)
     if (make) {
-      fetch(`/api/vehicle-makes/${make.id}/models`).then(r => r.json()).then(setModels)
+      fetch(`/api/vehicle-makes/${make.id}/models`)
+        .then(r => r.json())
+        .then(data => setModels(Array.isArray(data) ? data : []))
+        .catch(() => setModels([]))
     }
     setSelectedModel('')
     setSelectedYear('')
@@ -49,7 +55,10 @@ function RechercheContent() {
     if (!selectedModel) { setYears([]); setSelectedYear(''); return }
     const model = models.find(m => m.name === selectedModel)
     if (model) {
-      fetch(`/api/vehicle-makes/models/${model.id}/years`).then(r => r.json()).then(setYears)
+      fetch(`/api/vehicle-makes/models/${model.id}/years`)
+        .then(r => r.json())
+        .then(data => setYears(Array.isArray(data) ? data : []))
+        .catch(() => setYears([]))
     }
     setSelectedYear('')
   }, [selectedModel, models])
