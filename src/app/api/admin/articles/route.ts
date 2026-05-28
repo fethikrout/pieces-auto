@@ -33,17 +33,22 @@ export async function POST(req: NextRequest) {
   if (!await requireAdmin()) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json()
-  const { title, excerpt, content, imageUrl, isPublished } = body
+  const { title, slug: rawSlug, excerpt, content, imageUrl, isPublished, parentId } = body
 
   if (!title || !content) {
     return NextResponse.json({ error: 'Titre et contenu requis' }, { status: 400 })
   }
 
-  const baseSlug = slugify(title)
+  const baseSlug = rawSlug ? slugify(rawSlug) : slugify(title)
   let slug = baseSlug
   let i = 1
   while (await prisma.article.findUnique({ where: { slug } })) {
     slug = `${baseSlug}-${i++}`
+  }
+
+  if (parentId) {
+    const parent = await prisma.article.findUnique({ where: { id: parentId } })
+    if (!parent) return NextResponse.json({ error: 'Page parente introuvable' }, { status: 400 })
   }
 
   const article = await prisma.article.create({
@@ -55,6 +60,7 @@ export async function POST(req: NextRequest) {
       imageUrl: imageUrl || null,
       isPublished: isPublished ?? false,
       publishedAt: isPublished ? new Date() : null,
+      parentId: parentId || null,
     },
   })
 

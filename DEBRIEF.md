@@ -4,8 +4,9 @@
 - **Framework** : Next.js 14 (App Router, TypeScript)
 - **Base de données** : PostgreSQL + Prisma ORM
 - **Auth** : NextAuth v4 (credentials, JWT)
-- **Style** : Tailwind CSS
+- **Style** : Tailwind CSS + `@tailwindcss/typography` (classes `prose` pour le rendu HTML)
 - **Upload** : API interne `/api/admin/upload` (stockage local `/public/images/`)
+- **Éditeur riche** : TipTap v3 (`@tiptap/react`, `starter-kit`, `underline`, `link`, `text-align`, `placeholder`)
 
 ---
 
@@ -69,7 +70,8 @@ src/
 │   │   ├── Footer.tsx
 │   │   └── MainLayout.tsx          ← Client component : cache Header/Footer sur /admin/*
 │   ├── admin/
-│   │   └── AdminSidebar.tsx        ← Sidebar navigation admin (dark)
+│   │   ├── AdminSidebar.tsx        ← Sidebar navigation admin (dark)
+│   │   └── RichTextEditor.tsx      ← Éditeur TipTap réutilisable (props: value, onChange, placeholder, minHeight)
 │   └── home/
 │       ├── PromoSlider.tsx
 │       └── PopularProductsSlider.tsx
@@ -115,9 +117,9 @@ npm run db:migrate    # Créer une migration
 | Page | URL | Ce qu'on peut faire |
 |---|---|---|
 | Dashboard | `/admin` | Stats globales, commandes récentes, alertes stock |
-| Produits | `/admin/produits` | Lister, créer, modifier, supprimer. Upload images. Filtre par catégorie/marque |
+| Produits | `/admin/produits` | Lister, créer, modifier, supprimer. Upload images. Filtre par catégorie/marque. Éditeur riche TipTap pour la description |
 | Commandes | `/admin/commandes` | Lister avec filtre statut, voir détail, changer statut/paiement |
-| Articles | `/admin/articles` | Créer/modifier articles avec image, publier/brouillon |
+| Articles | `/admin/articles` | Créer/modifier articles avec image, publier/brouillon. Éditeur riche TipTap. Slug URL éditable avec auto-génération depuis le titre |
 | Catégories | `/admin/categories` | CRUD avec hiérarchie parent/enfant |
 | Marques | `/admin/marques` | CRUD avec upload logo |
 | Clients | `/admin/clients` | Lister avec rôles (CUSTOMER, PRO, ADMIN) |
@@ -157,13 +159,40 @@ npm run lint          # Vérifier le code
 
 ---
 
+## Éditeur riche (TipTap)
+
+Le composant `RichTextEditor` est utilisé partout où il faut de la mise en page dans le back office.
+
+**Zones équipées :**
+| Formulaire | Champ | Min-height |
+|---|---|---|
+| `ArticleForm` | `content` | 300px |
+| `ProductForm` | `description` | 150px |
+
+**Zones intentionnellement exclues (texte court) :**
+- `excerpt` des articles (affiché en `<p>` simple dans les listings)
+- Tous les champs du formulaire Slides (badge, titre, sous-titre, description)
+
+**Rendu frontend :**
+Les champs équipés stockent du HTML — les pages publiques les affichent via `dangerouslySetInnerHTML` avec les classes `prose prose-sm prose-gray` (plugin `@tailwindcss/typography`).
+
+---
+
+## Slugs articles
+
+Le slug est auto-généré à la création depuis le titre via `slugify()`, et modifiable manuellement en édition.
+
+- **Formulaire** : champ slug avec prévisualisation `/services/{slug}` et bouton "Regénérer depuis le titre"
+- **API PUT** `/api/admin/articles/[id]` : accepte et persiste le slug, retourne `409` si conflit
+
+---
+
 ## À faire / Prochaines étapes
 
 - [ ] Panier fonctionnel (ajout au panier, persistance)
 - [ ] Tunnel de commande complet (choix livraison, paiement)
 - [ ] Intégration Konnect (paiement en ligne)
 - [ ] Intégration vehiculeapi.tn (lookup plaque réel)
-- [ ] Page publique articles/blog
 - [ ] Espace PRO (validation, devis)
 - [ ] Notifications email (confirmation commande)
 - [ ] Page d'inscription client

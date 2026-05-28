@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { Upload, X, Save, Loader2 } from 'lucide-react'
+import RichTextEditor from '@/components/admin/RichTextEditor'
 
 type Category = { id: string; name: string }
 type Brand = { id: string; name: string }
@@ -177,12 +178,11 @@ export default function ProductForm({
 
         <div>
           <label className="block text-xs font-semibold text-gray-600 mb-1">Description</label>
-          <textarea
+          <RichTextEditor
             value={form.description}
-            onChange={e => set('description', e.target.value)}
-            rows={4}
-            className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200] resize-none"
+            onChange={v => set('description', v)}
             placeholder="Description détaillée du produit..."
+            minHeight={150}
           />
         </div>
       </div>

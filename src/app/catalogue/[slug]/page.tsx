@@ -124,7 +124,10 @@ export default async function ProductPage({ params }: { params: { slug: string }
         {product.description && (
           <div className="bg-white rounded-xl border border-gray-100 p-6">
             <h2 className="font-bold text-gray-800 mb-3">Description technique</h2>
-            <p className="text-gray-600 text-sm leading-relaxed">{product.description}</p>
+            <div
+              className="prose prose-sm prose-gray max-w-none text-gray-600 leading-relaxed"
+              dangerouslySetInnerHTML={{ __html: product.description }}
+            />
           </div>
         )}
 

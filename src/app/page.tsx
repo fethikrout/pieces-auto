@@ -18,6 +18,19 @@ async function getPopularProducts() {
   }
 }
 
+async function getLatestServices() {
+  try {
+    return await prisma.article.findMany({
+      where: { isPublished: true, parentId: null },
+      orderBy: { publishedAt: 'desc' },
+      take: 3,
+      select: { id: true, slug: true, title: true, excerpt: true, imageUrl: true },
+    })
+  } catch {
+    return []
+  }
+}
+
 async function getFeaturedProducts() {
   try {
     return await prisma.product.findMany({
@@ -55,9 +68,10 @@ const vehicleMakes = [
 ]
 
 export default async function HomePage() {
-  const [featuredProducts, popularProducts] = await Promise.all([
+  const [featuredProducts, popularProducts, latestServices] = await Promise.all([
     getFeaturedProducts(),
     getPopularProducts(),
+    getLatestServices(),
   ])
 
   return (
@@ -271,6 +285,56 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Services */}
+      {latestServices.length > 0 && (
+        <section className="max-w-7xl mx-auto px-4 py-12">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-black text-gray-900">Nos services</h2>
+              <p className="text-sm text-gray-500 mt-0.5">Entretien, réparation et conseils</p>
+            </div>
+            <Link href="/services" className="text-[#f5c200] text-sm font-medium hover:underline flex items-center gap-1">
+              Tous les services <ChevronRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {latestServices.map((service) => (
+              <Link
+                key={service.id}
+                href={`/services/${service.slug}`}
+                className="group bg-white rounded-2xl border border-gray-100 hover:border-[#f5c200] hover:shadow-lg transition-all overflow-hidden"
+              >
+                <div className="h-44 bg-gray-100 overflow-hidden">
+                  {service.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={service.imageUrl}
+                      alt={service.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <Shield className="h-12 w-12 text-gray-200" />
+                    </div>
+                  )}
+                </div>
+                <div className="p-5">
+                  <h3 className="font-black text-gray-900 mb-2 line-clamp-2 group-hover:text-[#f5c200] transition-colors">
+                    {service.title}
+                  </h3>
+                  {service.excerpt && (
+                    <p className="text-sm text-gray-500 line-clamp-2 mb-3">{service.excerpt}</p>
+                  )}
+                  <span className="inline-flex items-center gap-1 text-[#f5c200] text-sm font-semibold">
+                    En savoir plus <ChevronRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Pro CTA */}
       <section className="bg-black text-white py-12 px-4">

@@ -5,7 +5,15 @@ import ArticleForm from '../ArticleForm'
 export const metadata = { title: 'Modifier le service — Admin' }
 
 export default async function EditArticlePage({ params }: { params: { id: string } }) {
-  const article = await prisma.article.findUnique({ where: { id: params.id } })
+  const [article, parents] = await Promise.all([
+    prisma.article.findUnique({ where: { id: params.id } }),
+    prisma.article.findMany({
+      where: { parentId: null, id: { not: params.id } },
+      select: { id: true, title: true },
+      orderBy: { title: 'asc' },
+    }),
+  ])
+
   if (!article) notFound()
 
   return (
@@ -16,12 +24,15 @@ export default async function EditArticlePage({ params }: { params: { id: string
       </div>
       <ArticleForm
         articleId={article.id}
+        parents={parents}
         initial={{
           title: article.title,
+          slug: article.slug,
           excerpt: article.excerpt || '',
           content: article.content,
           imageUrl: article.imageUrl || '',
           isPublished: article.isPublished,
+          parentId: article.parentId || '',
         }}
       />
     </div>
