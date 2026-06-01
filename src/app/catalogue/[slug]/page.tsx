@@ -1,10 +1,14 @@
 import { prisma } from '@/lib/prisma'
 import { notFound } from 'next/navigation'
-import { FileText, CheckCircle, XCircle, AlertCircle } from 'lucide-react'
+import { FileText, CheckCircle, XCircle, AlertCircle, Tag } from 'lucide-react'
 import { formatPrice } from '@/lib/utils'
 import type { Metadata } from 'next'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 import ProductImageGallery from '@/components/catalogue/ProductImageGallery'
 import AddToCartButton from '@/components/catalogue/AddToCartButton'
+
+const VAT = 1.19
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const product = await prisma.product.findUnique({ where: { slug: params.slug } })
@@ -16,16 +20,39 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const product = await prisma.product.findUnique({
+  const [product, session] = await Promise.all([
+    prisma.product.findUnique({
     where: { slug: params.slug, isActive: true },
-    include: {
-      brand: true,
-      category: true,
-      vehicleCompatibility: true,
-    },
-  })
+      include: { brand: true, category: true, vehicleCompatibility: true },
+    }),
+    getServerSession(authOptions),
+  ])
 
   if (!product) notFound()
+
+  const userRole = (session?.user as any)?.role as string | undefined
+  const isPro = userRole === 'PRO' || userRole === 'ADMIN' || userRole === 'WEBMASTER'
+
+  // Promo particuliers (visible par tous)
+  const hasPromo = product.isPromo && product.promoPriceHt
+  const promoTtc = hasPromo ? parseFloat(product.promoPriceHt!.toString()) * VAT : null
+  const promoDiscount = hasPromo && promoTtc
+    ? Math.round((1 - promoTtc / parseFloat(product.priceTtc.toString())) * 100)
+    : 0
+
+  // Tarif PRO (visible uniquement PRO/ADMIN)
+  const hasProPrice = isPro && product.isProPromo && product.priceProHt
+  const priceProTtc = hasProPrice ? parseFloat(product.priceProHt!.toString()) * VAT : null
+  const proDiscount = hasProPrice && priceProTtc
+    ? Math.round((1 - priceProTtc / parseFloat(product.priceTtc.toString())) * 100)
+    : 0
+
+  // Prix effectif affiché
+  const effectiveTtc = hasProPrice && priceProTtc
+    ? priceProTtc
+    : hasPromo && promoTtc
+    ? promoTtc
+    : null
 
   const StockBadge = () => {
     if (product.stockQty > 5)
@@ -88,12 +115,49 @@ export default async function ProductPage({ params }: { params: { slug: string }
 
           {/* Price */}
           <div className="bg-gray-50 rounded-xl p-4 mb-5">
-            <div className="text-3xl font-black text-[#E31E24] mb-1">
-              {formatPrice(product.priceTtc.toString())}
+            {/* Badges */}
+            {(hasProPrice || hasPromo) && (
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                {hasPromo && (
+                  <span className="inline-flex items-center gap-1 bg-red-500 text-white text-xs font-bold px-2 py-0.5 rounded-full">
+                    <Tag className="h-3 w-3" /> PROMO -{promoDiscount}%
+                  </span>
+                )}
+                {hasProPrice && (
+                  <span className="inline-flex items-center gap-1 bg-[#f5c200] text-black text-xs font-bold px-2 py-0.5 rounded-full">
+                    <Tag className="h-3 w-3" /> Tarif PRO -{proDiscount}%
+                  </span>
+                )}
+              </div>
+            )}
+
+            {/* Prix principal */}
+            <div className="text-3xl font-black mb-1" style={{ color: hasProPrice ? '#f5c200' : hasPromo ? '#E31E24' : '#E31E24' }}>
+              {effectiveTtc ? effectiveTtc.toFixed(3) : formatPrice(product.priceTtc.toString())} DT TTC
             </div>
-            <div className="text-sm text-gray-400">
-              Prix HT : {formatPrice(product.priceHt.toString())}
+
+            {/* Prix barré si promo active */}
+            {effectiveTtc && (
+              <div className="text-sm text-gray-400 line-through mb-0.5">
+                Prix normal : {formatPrice(product.priceTtc.toString())}
+              </div>
+            )}
+
+            <div className="text-xs text-gray-400">
+              Prix HT : {formatPrice(
+                hasProPrice ? product.priceProHt!.toString()
+                : hasPromo ? product.promoPriceHt!.toString()
+                : product.priceHt.toString()
+              )}
             </div>
+
+            {/* Invitation espace PRO si non connecté PRO */}
+            {product.isProPromo && !isPro && (
+              <div className="mt-2 text-xs text-[#f5c200] font-medium">
+                🏢 Tarif professionnel disponible —{' '}
+                <a href="/pro" className="underline">Accéder à l&apos;espace PRO</a>
+              </div>
+            )}
           </div>
 
           {/* CTA */}
@@ -103,6 +167,7 @@ export default async function ProductPage({ params }: { params: { slug: string }
               name={product.name}
               slug={product.slug}
               priceTtc={parseFloat(product.priceTtc.toString())}
+              priceProTtc={effectiveTtc ?? undefined}
               image={product.images[0]}
               refOem={product.refOem ?? undefined}
               disabled={product.stockQty === 0}

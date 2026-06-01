@@ -2,7 +2,7 @@
 
 import { useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
-import { Upload, X, Save, Loader2 } from 'lucide-react'
+import { Upload, X, Save, Loader2, Tag } from 'lucide-react'
 import RichTextEditor from '@/components/admin/RichTextEditor'
 
 type Category = { id: string; name: string }
@@ -16,7 +16,10 @@ type FormData = {
   categoryId: string
   priceHt: string
   priceTtc: string
+  promoPriceHt: string
+  isPromo: boolean
   priceProHt: string
+  isProPromo: boolean
   stockQty: string
   description: string
   images: string[]
@@ -28,8 +31,10 @@ const VAT = 1.19
 
 const empty: FormData = {
   name: '', refOem: '', refInternal: '', brandId: '', categoryId: '',
-  priceHt: '', priceTtc: '', priceProHt: '', stockQty: '0',
-  description: '', images: [], isActive: true, isFeatured: false,
+  priceHt: '', priceTtc: '',
+  promoPriceHt: '', isPromo: false,
+  priceProHt: '', isProPromo: false,
+  stockQty: '0', description: '', images: [], isActive: true, isFeatured: false,
 }
 
 export default function ProductForm({
@@ -52,6 +57,18 @@ export default function ProductForm({
 
   const set = (field: keyof FormData, value: any) =>
     setForm(f => ({ ...f, [field]: value }))
+
+  // Calculs prix PROMO particuliers
+  const promoTtc = form.promoPriceHt ? (parseFloat(form.promoPriceHt) * VAT).toFixed(3) : ''
+  const promoDiscount = form.promoPriceHt && form.priceHt && parseFloat(form.priceHt) > 0
+    ? Math.round((1 - parseFloat(form.promoPriceHt) / parseFloat(form.priceHt)) * 100)
+    : 0
+
+  // Calculs prix PRO
+  const priceProTtc = form.priceProHt ? (parseFloat(form.priceProHt) * VAT).toFixed(3) : ''
+  const proDiscount = form.priceProHt && form.priceHt && parseFloat(form.priceHt) > 0
+    ? Math.round((1 - parseFloat(form.priceProHt) / parseFloat(form.priceHt)) * 100)
+    : 0
 
   const handleHtChange = (val: string) => {
     set('priceHt', val)
@@ -95,7 +112,10 @@ export default function ProductForm({
         ...form,
         priceHt: parseFloat(form.priceHt),
         priceTtc: parseFloat(form.priceTtc),
+        promoPriceHt: form.promoPriceHt ? parseFloat(form.promoPriceHt) : null,
+        isPromo: form.isPromo,
         priceProHt: form.priceProHt ? parseFloat(form.priceProHt) : null,
+        isProPromo: form.isProPromo,
         stockQty: parseInt(form.stockQty) || 0,
       }),
     })
@@ -191,14 +211,11 @@ export default function ProductForm({
       <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
         <h2 className="font-bold text-gray-800">Prix & Stock</h2>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Prix HT (DT) <span className="text-red-500">*</span></label>
             <input
-              type="number"
-              step="0.001"
-              min="0"
-              value={form.priceHt}
+              type="number" step="0.001" min="0" value={form.priceHt}
               onChange={e => handleHtChange(e.target.value)}
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
               placeholder="0.000"
@@ -207,23 +224,8 @@ export default function ProductForm({
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Prix TTC (DT) <span className="text-red-500">*</span></label>
             <input
-              type="number"
-              step="0.001"
-              min="0"
-              value={form.priceTtc}
+              type="number" step="0.001" min="0" value={form.priceTtc}
               onChange={e => handleTtcChange(e.target.value)}
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
-              placeholder="0.000"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold text-gray-600 mb-1">Prix PRO HT (DT)</label>
-            <input
-              type="number"
-              step="0.001"
-              min="0"
-              value={form.priceProHt}
-              onChange={e => set('priceProHt', e.target.value)}
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
               placeholder="0.000"
             />
@@ -234,33 +236,143 @@ export default function ProductForm({
           <div>
             <label className="block text-xs font-semibold text-gray-600 mb-1">Stock</label>
             <input
-              type="number"
-              min="0"
-              value={form.stockQty}
+              type="number" min="0" value={form.stockQty}
               onChange={e => set('stockQty', e.target.value)}
               className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
             />
           </div>
           <div className="flex items-center gap-6 pt-5">
             <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.isActive}
+              <input type="checkbox" checked={form.isActive}
                 onChange={e => set('isActive', e.target.checked)}
-                className="w-4 h-4 accent-[#f5c200]"
-              />
+                className="w-4 h-4 accent-[#f5c200]" />
               <span className="text-sm font-medium text-gray-700">Actif</span>
             </label>
             <label className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.isFeatured}
+              <input type="checkbox" checked={form.isFeatured}
                 onChange={e => set('isFeatured', e.target.checked)}
-                className="w-4 h-4 accent-[#f5c200]"
-              />
+                className="w-4 h-4 accent-[#f5c200]" />
               <span className="text-sm font-medium text-gray-700">Mis en avant</span>
             </label>
           </div>
+        </div>
+      </div>
+
+      {/* Promo Particuliers */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-gray-800 flex items-center gap-2">
+            <Tag className="h-4 w-4 text-red-500" /> Promotion Particuliers
+          </h2>
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <div
+              onClick={() => set('isPromo', !form.isPromo)}
+              className={`relative w-10 h-5 rounded-full transition-colors cursor-pointer ${form.isPromo ? 'bg-red-500' : 'bg-gray-200'}`}
+            >
+              <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.isPromo ? 'translate-x-5' : ''}`} />
+            </div>
+            <span className={`text-sm font-semibold ${form.isPromo ? 'text-red-600' : 'text-gray-400'}`}>
+              {form.isPromo ? 'Promo activée' : 'Promo désactivée'}
+            </span>
+          </label>
+        </div>
+
+        <div className={`space-y-4 transition-opacity ${form.isPromo ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Prix promo HT (DT)</label>
+              <input
+                type="number" step="0.001" min="0" value={form.promoPriceHt}
+                onChange={e => set('promoPriceHt', e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-red-400"
+                placeholder="0.000"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Prix promo TTC (calculé)</label>
+              <div className="w-full border border-gray-100 bg-gray-50 rounded-lg px-3 py-2 text-sm text-gray-700 font-mono">
+                {promoTtc || '—'} {promoTtc && 'DT'}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Remise calculée</label>
+              <div className={`w-full border rounded-lg px-3 py-2 text-sm font-bold ${promoDiscount > 0 ? 'border-red-200 bg-red-50 text-red-600' : 'border-gray-100 bg-gray-50 text-gray-400'}`}>
+                {promoDiscount > 0 ? `-${promoDiscount}%` : '—'}
+              </div>
+            </div>
+          </div>
+
+          {promoDiscount > 0 && form.priceTtc && promoTtc && (
+            <div className="flex items-center gap-3 bg-red-50 border border-red-100 rounded-lg px-4 py-3 text-sm">
+              <Tag className="h-4 w-4 text-red-500 flex-shrink-0" />
+              <span className="text-gray-700">
+                Tous les clients verront{' '}
+                <span className="font-bold text-gray-900">{promoTtc} DT TTC</span>
+                {' '}au lieu de{' '}
+                <span className="line-through text-gray-400">{form.priceTtc} DT</span>
+                {' '}— <strong className="text-red-600">-{promoDiscount}%</strong>
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Tarif PRO */}
+      <div className="bg-white rounded-xl border border-gray-100 p-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-bold text-gray-800 flex items-center gap-2">
+            <Tag className="h-4 w-4 text-[#f5c200]" /> Tarif Professionnel
+          </h2>
+          <label className="flex items-center gap-2 cursor-pointer select-none">
+            <div
+              onClick={() => set('isProPromo', !form.isProPromo)}
+              className={`relative w-10 h-5 rounded-full transition-colors cursor-pointer ${form.isProPromo ? 'bg-[#f5c200]' : 'bg-gray-200'}`}
+            >
+              <div className={`absolute top-0.5 left-0.5 w-4 h-4 bg-white rounded-full shadow transition-transform ${form.isProPromo ? 'translate-x-5' : ''}`} />
+            </div>
+            <span className={`text-sm font-semibold ${form.isProPromo ? 'text-gray-900' : 'text-gray-400'}`}>
+              {form.isProPromo ? 'Remise PRO activée' : 'Remise PRO désactivée'}
+            </span>
+          </label>
+        </div>
+
+        <div className={`space-y-4 transition-opacity ${form.isProPromo ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
+          <div className="grid grid-cols-3 gap-4">
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Prix PRO HT (DT)</label>
+              <input
+                type="number" step="0.001" min="0" value={form.priceProHt}
+                onChange={e => set('priceProHt', e.target.value)}
+                className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
+                placeholder="0.000"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Prix PRO TTC (calculé)</label>
+              <div className="w-full border border-gray-100 bg-gray-50 rounded-lg px-3 py-2 text-sm text-gray-700 font-mono">
+                {priceProTtc || '—'} {priceProTtc && 'DT'}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-gray-600 mb-1">Remise calculée</label>
+              <div className={`w-full border rounded-lg px-3 py-2 text-sm font-bold ${proDiscount > 0 ? 'border-green-200 bg-green-50 text-green-700' : 'border-gray-100 bg-gray-50 text-gray-400'}`}>
+                {proDiscount > 0 ? `-${proDiscount}%` : '—'}
+              </div>
+            </div>
+          </div>
+
+          {proDiscount > 0 && form.priceTtc && priceProTtc && (
+            <div className="flex items-center gap-3 bg-[#f5c200]/10 border border-[#f5c200]/30 rounded-lg px-4 py-3 text-sm">
+              <Tag className="h-4 w-4 text-[#f5c200] flex-shrink-0" />
+              <span className="text-gray-700">
+                Les utilisateurs <strong>PRO connectés</strong> verront{' '}
+                <span className="font-bold text-gray-900">{priceProTtc} DT TTC</span>
+                {' '}au lieu de{' '}
+                <span className="line-through text-gray-400">{form.priceTtc} DT</span>
+                {' '}— soit <strong className="text-green-600">-{proDiscount}%</strong>
+              </span>
+            </div>
+          )}
         </div>
       </div>
 

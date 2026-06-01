@@ -26,6 +26,7 @@ model User {
   savedVehicles   SavedVehicle[]
   sessions        Session[]
   accounts        Account[]
+  cart            Cart?
 
   @@map("users")
 }
@@ -188,6 +189,9 @@ model Product {
   priceHt      Decimal  @db.Decimal(10, 3)
   priceTtc     Decimal  @db.Decimal(10, 3)
   priceProHt   Decimal? @db.Decimal(10, 3)
+  isProPromo   Boolean  @default(false)
+  promoPriceHt Decimal? @db.Decimal(10, 3)
+  isPromo      Boolean  @default(false)
   stockQty     Int      @default(0)
   description  String?  @db.Text
   images       String[]
@@ -202,6 +206,7 @@ model Product {
   vehicleCompatibility VehicleCompatibility[]
   orderItems           OrderItem[]
   quoteItems           QuoteItem[]
+  cartItems            CartItem[]
 
   @@map("products")
 }
@@ -365,6 +370,30 @@ model PromoCode {
   createdAt    DateTime  @default(now())
 
   @@map("promo_codes")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  updatedAt DateTime   @updatedAt
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  productId String
+  qty       Int
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
 }
 
 model Article {

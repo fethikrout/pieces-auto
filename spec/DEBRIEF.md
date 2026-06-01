@@ -185,10 +185,11 @@ src/
 │   │   ├── commandes/                ← Historique
 │   │   ├── adresses/                 ← Adresses livraison
 │   │   └── vehicules/                ← Véhicules sauvegardés
-│   ├── catalogue/                    ← Listing + fiche produit
+│   ├── catalogue/                    ← Listing + fiche produit + section TecDoc (cross-ref OEM)
 │   ├── services/[slug]/              ← Articles/services publics
 │   ├── services/                     ← Liste des services (articles root)
-│   ├── recherche/                    ← Recherche par plaque / marque/modèle/année
+│   ├── recherche/                    ← Recherche par plaque / marque/modèle/année + raccourcis TecDoc
+│   ├── tecdoc/                       ← Page TecDoc standalone (widget TecDocLookup)
 │   ├── panier/                       ← Panier
 │   ├── pro/                          ← Espace pro + formulaire devis
 │   ├── contact/                      ← Contact
@@ -205,6 +206,8 @@ src/
 │       ├── vehicle-makes/[id]/models ← proxy → GET /api/vehicles/makes/:id/models
 │       ├── vehicle-makes/models/[id]/years ← proxy → GET /api/vehicles/models/:id/years
 │       ├── pro/devis/                ← proxy → POST /api/quotes
+│       ├── cart/                     ← GET/POST/DELETE panier BDD (utilisateurs connectés)
+│       ├── tecdoc/                   ← GET ?action=groups|articles|article|crossref
 │       └── admin/
 │           ├── brands/               ← proxy → /api/brands
 │           ├── categories/           ← proxy → /api/categories
@@ -223,14 +226,21 @@ src/
 │   ├── admin/
 │   │   ├── AdminSidebar.tsx
 │   │   └── RichTextEditor.tsx        ← TipTap v3 (toolbar + mode HTML source)
+│   ├── tecdoc/
+│   │   └── TecDocLookup.tsx          ← Widget recherche TecDoc (véhicule → groupes → articles)
 │   └── home/
 │       ├── PromoSlider.tsx
-│       └── PopularProductsSlider.tsx
+│       ├── PopularProductsSlider.tsx
+│       └── BrandsSlider.tsx          ← Slider fabricants (scroll horizontal + boutons prev/next)
 └── lib/
     ├── auth.ts                       ← NextAuth config + callbacks (role dans JWT)
     ├── prisma.ts                     ← Singleton Prisma (frontend uniquement pour NextAuth)
     ├── backend.ts                    ← adminProxy / publicProxy / sessionProxy / backendFetch
-    └── utils.ts                      ← cn, formatPrice, slugify, getOrderStatus
+    ├── utils.ts                      ← cn, formatPrice, slugify, getOrderStatus
+    └── tecdoc/
+        ├── types.ts                  ← Interfaces TecDocService, TecDocArticle, etc.
+        ├── mock.ts                   ← MockTecDocService (données déterministes par véhicule)
+        └── index.ts                  ← Factory (USE_REAL_TECDOC=true → bascule réel)
 ```
 
 ---
@@ -415,6 +425,7 @@ Schéma : `prisma/schema.prisma` (partagé frontend + backend)
 | `Slide` | Slides du carousel homepage |
 | `Article` | Articles/services (self-relation parent/enfant) |
 | `PromoCode` | Codes promotionnels |
+| `Cart` / `CartItem` | Panier persistant BDD (1 par user, `userId @unique`) |
 
 ---
 
@@ -438,13 +449,60 @@ Le NestJS ne doit **pas** être exposé directement — reverse proxy Nginx deva
 
 ---
 
-## 15. À faire / Prochaines étapes
+## 15. Fonctionnalités récentes
 
-- [ ] Panier fonctionnel (ajout, persistance localStorage + BDD)
-- [ ] Tunnel de commande complet (adresse, livraison, paiement)
+### Panier BDD (persistance cross-device)
+- Modèles `Cart` + `CartItem` ajoutés au schéma Prisma
+- Route `GET/POST/DELETE /api/cart` (Next.js, Prisma direct)
+- `CartProvider` mis à jour : charge le panier serveur à la connexion, fusionne avec localStorage, sync debounce 800ms
+- `clearCart()` nettoie aussi la BDD
+
+### Catalogue — Filtre fabricant
+- Paramètre `?fabricant=` dans l'URL
+- Brands chargées dynamiquement depuis la BDD (avec compteur de produits)
+- Sidebar desktop : section "Fabricant" scrollable avec compteurs
+- Mobile : 3e ligne de chips horizontaux scrollables
+- Chips actifs dismissibles (badge jaune + ✕)
+
+### TecDoc mock
+- Couche `src/lib/tecdoc/` : interface `TecDocService`, `MockTecDocService`, factory
+- 23 groupes d'articles (freinage, filtres, moteur, suspension, transmission, électricité)
+- Marques : BREMBO, BOSCH, MANN-FILTER, SACHS, GATES, NGK, VALEO, SKF, VARTA…
+- Références OEM pour Peugeot, Renault, VW, Toyota, Hyundai, Kia
+- API `GET /api/tecdoc?action=groups|articles|article|crossref`
+- Section TecDoc dans le catalogue (cross-ref OEM ↔ `product.refOem`) via `<Suspense>`
+- Raccourcis TecDoc dans la page recherche (Freinage, Filtres, Suspension, Moteur)
+- Page dédiée `/tecdoc` avec widget `TecDocLookup`
+- **Bascule** : `USE_REAL_TECDOC=true` dans `.env.local` → créer `src/lib/tecdoc/real.ts`
+
+### Logos marques véhicules
+- 10 SVGs vectoriels dans `public/images/vehicles/` (Peugeot, Renault, VW, Toyota, Hyundai, Kia, Citroën, Ford, Dacia, Suzuki)
+- Couleurs officielles, logo mark ou initiales selon complexité
+
+### Slider fabricants (homepage)
+- Section `BrandsSlider` en bas de la homepage (après "Espace Pro")
+- Fond `bg-gray-100`, couleurs officielles par marque
+- Scroll horizontal manuel avec boutons prev/next (3 cartes/clic)
+- Chaque carte lien vers `/catalogue?fabricant=XXX`
+
+### Responsive mobile
+- Header : menu burger (correction texte invisible — `text-white` sur fond noir)
+- PromoSlider : padding/icône/typo adaptés mobile
+- Catégories homepage : images `w-36` → responsive (ne débordent plus sur 2 colonnes)
+- Marques véhicules : 5 colonnes, `object-contain`, label ajouté
+- Catalogue : barre de filtres mobile (tri + catégories + fabricants en chips scrollables)
+- Pages recherche & home : boutons "Par immatriculation / Par Marque" en colonne sur mobile, row sur desktop
+
+---
+
+## 16. À faire / Prochaines étapes
+
+- [x] Panier fonctionnel (ajout, persistance localStorage + BDD)
+- [x] Tunnel de commande complet (adresse, livraison, paiement)
+- [x] Intégration TecDoc (mock — bascule réel prête)
 - [ ] Intégration Konnect (paiement en ligne, sandbox disponible)
 - [ ] Intégration vehiculeapi.tn (lookup plaque réel, SOAP)
-- [ ] Intégration TecDoc (catalogue pièces, compatibilité)
+- [ ] Connecter vrai TecDoc TAPI (`USE_REAL_TECDOC=true` + `real.ts`)
 - [ ] Intégration API stock externe (sync cron + webhook prêts)
 - [ ] Espace PRO complet (validation compte, tarifs, historique devis)
 - [ ] Notifications email (confirmation commande, devis reçu)

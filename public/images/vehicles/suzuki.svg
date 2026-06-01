@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" rx="8" fill="#E40521"/><text x="60" y="38" font-family="Arial Black,sans-serif" font-size="18" font-weight="900" fill="white" text-anchor="middle">SUZUKI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="white"/>
+  <circle cx="100" cy="100" r="95" fill="#E40521"/>
+  <!-- S stylisé Suzuki : forme angulaire -->
+  <!-- Arc supérieur du S -->
+  <path d="M128,58 Q128,38 108,36 Q75,34 68,55 Q62,72 80,83 L120,103 Q138,114 132,133 Q126,155 100,158 Q70,162 62,140" fill="none" stroke="white" stroke-width="16" stroke-linecap="round"/>
+</svg>

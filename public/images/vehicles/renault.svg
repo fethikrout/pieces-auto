@@ -1,1 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" rx="8" fill="#FFCC00"/><text x="60" y="38" font-family="Arial Black,sans-serif" font-size="18" font-weight="900" fill="#1A1A1A" text-anchor="middle">RENAULT</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="#1A1A1A"/>
+  <!-- Renault: trois diamants imbriqués -->
+  <polygon points="100,8 192,100 100,192 8,100" fill="none" stroke="#FFD100" stroke-width="13"/>
+  <polygon points="100,38 162,100 100,162 38,100" fill="none" stroke="#FFD100" stroke-width="10"/>
+  <polygon points="100,64 136,100 100,136 64,100" fill="#FFD100"/>
+</svg>

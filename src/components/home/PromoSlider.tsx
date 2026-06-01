@@ -152,16 +152,16 @@ export default function PromoSlider() {
       <div className={`absolute inset-0 bg-gradient-to-br ${slide.bg} transition-all duration-300`} />
 
       {/* Contenu */}
-      <div className="relative z-10 flex h-full min-h-[330px] items-center gap-7 px-8 py-8">
+      <div className="relative z-10 flex h-full min-h-[330px] items-center gap-3 sm:gap-7 px-4 sm:px-8 py-8">
 
         {/* Badge icône */}
         <div
-          className="flex-shrink-0 w-28 h-28 rounded-2xl flex flex-col items-center justify-center shadow-xl"
+          className="flex-shrink-0 w-16 h-16 sm:w-28 sm:h-28 rounded-2xl flex flex-col items-center justify-center shadow-xl"
           style={{ background: accentColor }}
         >
-          <Icon className="h-10 w-10 mb-1" style={{ color: dark ? '#000' : '#fff' }} />
+          <Icon className="h-6 w-6 sm:h-10 sm:w-10 mb-0.5 sm:mb-1" style={{ color: dark ? '#000' : '#fff' }} />
           {slide.bigText && (
-            <span className="font-black text-base leading-none" style={{ color: dark ? '#000' : '#fff' }}>
+            <span className="font-black text-xs sm:text-base leading-none" style={{ color: dark ? '#000' : '#fff' }}>
               {slide.bigText}
             </span>
           )}
@@ -171,22 +171,22 @@ export default function PromoSlider() {
         <div className="flex-1 min-w-0">
           {slide.badge && (
             <span
-              className="text-xs font-bold uppercase tracking-widest mb-2 inline-block px-2 py-0.5 rounded-full border"
+              className="text-xs font-bold uppercase tracking-widest mb-1 sm:mb-2 inline-block px-2 py-0.5 rounded-full border"
               style={{ color: accentColor, borderColor: accentColor }}
             >
               {slide.badge}
             </span>
           )}
-          <h3 className={`text-3xl font-black leading-tight mb-1 ${textColor}`}>{slide.title}</h3>
-          {slide.subtitle && <p className={`text-base font-semibold ${textColor} mb-1`}>{slide.subtitle}</p>}
-          {slide.description && <p className={`text-sm ${mutedColor} mb-4`}>{slide.description}</p>}
+          <h3 className={`text-xl sm:text-3xl font-black leading-tight mb-1 ${textColor}`}>{slide.title}</h3>
+          {slide.subtitle && <p className={`text-sm sm:text-base font-semibold ${textColor} mb-1`}>{slide.subtitle}</p>}
+          {slide.description && <p className={`hidden sm:block text-sm ${mutedColor} mb-4`}>{slide.description}</p>}
           <Link
             href={slide.ctaHref}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-bold transition-all hover:scale-105"
+            className="inline-flex items-center gap-1 sm:gap-2 px-3 sm:px-5 py-2 sm:py-2.5 rounded-lg text-xs sm:text-sm font-bold transition-all hover:scale-105 mt-2 sm:mt-0"
             style={{ background: btnBg, color: btnText }}
           >
             {slide.ctaLabel}
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-3 w-3 sm:h-4 sm:w-4" />
           </Link>
         </div>
       </div>

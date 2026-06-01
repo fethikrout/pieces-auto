@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" rx="8" fill="#1F3564"/><text x="60" y="38" font-family="Arial Black,sans-serif" font-size="22" font-weight="900" fill="white" text-anchor="middle">DACIA</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="white"/>
+  <!-- Dacia : D géométrique sur fond bleu -->
+  <rect x="10" y="10" width="180" height="180" rx="10" fill="#1F3564"/>
+  <!-- Forme D extérieure -->
+  <path d="M55,42 L55,158 L108,158 Q168,158 168,100 Q168,42 108,42 Z" fill="none" stroke="white" stroke-width="14"/>
+  <!-- Forme D intérieure (trou) -->
+  <path d="M78,68 L78,132 L106,132 Q142,132 142,100 Q142,68 106,68 Z" fill="#1F3564"/>
+</svg>

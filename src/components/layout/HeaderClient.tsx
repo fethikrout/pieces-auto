@@ -6,6 +6,7 @@ import { ShoppingCart, User, Search, Menu, X, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { useSession } from 'next-auth/react'
 import { useCart } from '@/components/cart/CartProvider'
+import { usePathname } from 'next/navigation'
 
 type ServiceLink = { href: string; label: string }
 
@@ -13,6 +14,8 @@ export default function HeaderClient({ serviceLinks }: { serviceLinks: ServiceLi
   const [mobileOpen, setMobileOpen] = useState(false)
   const { data: session } = useSession()
   const { count } = useCart()
+  const pathname = usePathname()
+  const showPromoBanner = pathname !== '/'
   const role = (session?.user as any)?.role as string | undefined
   const isAdmin = role === 'ADMIN' || role === 'WEBMASTER'
   const accountHref = isAdmin ? '/admin' : (session ? '/compte' : '/compte/connexion')
@@ -158,7 +161,7 @@ export default function HeaderClient({ serviceLinks }: { serviceLinks: ServiceLi
               <div key={link.href}>
                 <Link
                   href={link.href}
-                  className="block px-4 py-3 text-sm hover:bg-gray-900 hover:text-[#f5c200] border-b border-gray-800"
+                  className="block px-4 py-3 text-sm text-white hover:bg-gray-900 hover:text-[#f5c200] border-b border-gray-800"
                   onClick={() => setMobileOpen(false)}
                 >
                   {link.label}
@@ -176,6 +179,36 @@ export default function HeaderClient({ serviceLinks }: { serviceLinks: ServiceLi
               </div>
             ))}
           </nav>
+        </div>
+      )}
+
+      {/* Promo banner — toutes les pages sauf home */}
+      {showPromoBanner && (
+        <div className="bg-[#f5c200] h-[60px] flex items-center overflow-x-auto"
+          style={{ scrollbarWidth: 'none' }}>
+          <div className="flex items-center gap-1 px-4 mx-auto whitespace-nowrap">
+            {[
+              { emoji: '🔥', label: 'Promo Freinage', href: '/catalogue?categorie=freinage', external: false },
+              { emoji: '🔧', label: 'Promo Filtres',  href: '/catalogue?categorie=filtres',  external: false },
+              { emoji: '✨', label: 'Nouveautés',      href: '/catalogue',                    external: false },
+              { emoji: '🏢', label: 'Espace Pro',      href: '/pro',                          external: false },
+              { emoji: '🤝', label: 'Shell Tunisie',   href: 'https://www.shell.com.tn',      external: true  },
+            ].map((item, i, arr) => (
+              <span key={item.href} className="flex items-center gap-1">
+                <Link
+                  href={item.href}
+                  {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="flex items-center gap-1.5 text-black text-sm font-semibold hover:opacity-70 transition-opacity px-3 py-1 rounded-lg hover:bg-black/10"
+                >
+                  <span>{item.emoji}</span>
+                  <span>{item.label}</span>
+                </Link>
+                {i < arr.length - 1 && (
+                  <span className="text-black/30 text-lg select-none">·</span>
+                )}
+              </span>
+            ))}
+          </div>
         </div>
       )}
     </header>

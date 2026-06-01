@@ -59,7 +59,7 @@ export default function CommandePage() {
         }),
       })
       const data = await res.json()
-      if (!res.ok) throw new Error(data.error ?? 'Erreur lors de la commande')
+      if (!res.ok) throw new Error(data.message ?? data.error ?? 'Erreur lors de la commande')
       clearCart()
       router.push(`/panier/confirmation?id=${data.orderId}`)
     } catch (e: any) {
@@ -171,7 +171,7 @@ export default function CommandePage() {
                 {[
                   { value: 'STANDARD', label: 'Livraison standard', desc: '2 à 4 jours ouvrés · Gratuite', badge: 'Gratuit' },
                   { value: 'EXPRESS', label: 'Livraison express', desc: '24h · 8 TND', badge: '8 TND' },
-                  { value: 'PICKUP', label: 'Click & Collect', desc: 'Retrait en boutique · Gratuit', badge: 'Gratuit' },
+                  { value: 'CLICK_COLLECT', label: 'Click & Collect', desc: 'Retrait en boutique · Gratuit', badge: 'Gratuit' },
                 ].map(opt => (
                   <label key={opt.value} className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all ${
                     form.deliveryMode === opt.value ? 'border-[#f5c200] bg-yellow-50' : 'border-gray-100 hover:border-gray-200'

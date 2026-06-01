@@ -53,20 +53,48 @@ export class OrdersService {
   async create(dto: CreateOrderDto) {
     if (!dto.items?.length) throw new BadRequestException('Panier vide')
 
+    // Vérifier si l'utilisateur est PRO
+    let isPro = false
+    if (dto.userId) {
+      const user = await this.prisma.user.findUnique({
+        where: { id: dto.userId },
+        select: { role: true },
+      })
+      isPro = user?.role === 'PRO' || user?.role === 'ADMIN' || user?.role === 'WEBMASTER'
+    }
+
     const productIds = dto.items.map((i) => i.productId)
     const products = await this.prisma.product.findMany({
       where: { id: { in: productIds }, isActive: true },
     })
 
+    const VAT = 1.19
     const orderItems = dto.items.map((item) => {
       const product = products.find((p) => p.id === item.productId)
       if (!product) throw new BadRequestException(`Produit introuvable: ${item.productId}`)
       if (product.stockQty < item.qty) throw new BadRequestException(`Stock insuffisant: ${product.name}`)
+
+      // Priorité : tarif PRO > promo particuliers > prix normal
+      const useProPrice   = isPro && product.isProPromo && product.priceProHt
+      const usePromoPrice = !useProPrice && (product as any).isPromo && (product as any).promoPriceHt
+
+      const unitPriceHt = useProPrice
+        ? product.priceProHt!
+        : usePromoPrice
+        ? (product as any).promoPriceHt
+        : product.priceHt
+
+      const unitPrice = useProPrice
+        ? Number(product.priceProHt) * VAT
+        : usePromoPrice
+        ? Number((product as any).promoPriceHt) * VAT
+        : Number(product.priceTtc)
+
       return {
         productId: product.id,
         qty: item.qty,
-        unitPrice: product.priceTtc,
-        unitPriceHt: product.priceHt,
+        unitPrice,
+        unitPriceHt,
       }
     })
 

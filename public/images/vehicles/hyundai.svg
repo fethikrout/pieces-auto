@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 60"><rect width="120" height="60" rx="8" fill="#002C5F"/><text x="60" y="38" font-family="Arial Black,sans-serif" font-size="16" font-weight="900" fill="white" text-anchor="middle">HYUNDAI</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <rect width="200" height="200" fill="white"/>
+  <ellipse cx="100" cy="100" rx="98" ry="98" fill="#002C5F"/>
+  <!-- H italique Hyundai : barre gauche, droite, et traversale inclinée -->
+  <!-- Barre gauche (légèrement inclinée) -->
+  <line x1="58" y1="58" x2="66" y2="148" stroke="white" stroke-width="18" stroke-linecap="round"/>
+  <!-- Barre droite -->
+  <line x1="134" y1="52" x2="142" y2="142" stroke="white" stroke-width="18" stroke-linecap="round"/>
+  <!-- Traversale horizontale -->
+  <line x1="66" y1="103" x2="134" y2="97" stroke="white" stroke-width="15" stroke-linecap="round"/>
+</svg>

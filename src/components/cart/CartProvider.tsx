@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { useSession } from 'next-auth/react'
 
 export interface CartItem {
   productId: string
@@ -27,17 +28,65 @@ const CART_KEY = 'taxi86_cart'
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
+  const [loaded, setLoaded] = useState(false)
+  const [merged, setMerged] = useState(false)
+  const { data: session } = useSession()
+  const userId = (session?.user as any)?.id as string | undefined
 
+  // 1. Charger depuis localStorage au montage
   useEffect(() => {
     try {
       const stored = localStorage.getItem(CART_KEY)
       if (stored) setItems(JSON.parse(stored))
     } catch {}
+    setLoaded(true)
   }, [])
 
+  // 2. Persister dans localStorage à chaque changement
   useEffect(() => {
+    if (!loaded) return
     localStorage.setItem(CART_KEY, JSON.stringify(items))
-  }, [items])
+  }, [items, loaded])
+
+  // 3. Fusionner le panier serveur quand l'utilisateur se connecte
+  useEffect(() => {
+    if (!loaded || !userId || merged) return
+    fetch('/api/cart')
+      .then(r => r.ok ? r.json() : [])
+      .then((serverItems: CartItem[]) => {
+        if (serverItems.length > 0) {
+          setItems(prev => {
+            const result = [...prev]
+            for (const si of serverItems) {
+              if (!result.find(i => i.productId === si.productId)) {
+                result.push(si)
+              }
+            }
+            return result
+          })
+        }
+        setMerged(true)
+      })
+      .catch(() => setMerged(true))
+  }, [loaded, userId, merged])
+
+  // Réinitialiser merged à la déconnexion
+  useEffect(() => {
+    if (!userId) setMerged(false)
+  }, [userId])
+
+  // 4. Synchroniser le panier vers le serveur (debounce 800ms)
+  useEffect(() => {
+    if (!userId || !merged) return
+    const timer = setTimeout(() => {
+      fetch('/api/cart', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items: items.map(i => ({ productId: i.productId, qty: i.qty })) }),
+      }).catch(() => {})
+    }, 800)
+    return () => clearTimeout(timer)
+  }, [items, userId, merged])
 
   const addItem = useCallback((item: Omit<CartItem, 'qty'> & { qty?: number }) => {
     setItems(prev => {
@@ -63,7 +112,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  const clearCart = useCallback(() => setItems([]), [])
+  const clearCart = useCallback(() => {
+    setItems([])
+    if (userId) {
+      fetch('/api/cart', { method: 'DELETE' }).catch(() => {})
+    }
+  }, [userId])
 
   const total = items.reduce((sum, i) => sum + i.priceTtc * i.qty, 0)
   const count = items.reduce((sum, i) => sum + i.qty, 0)

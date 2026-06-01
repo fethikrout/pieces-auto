@@ -95,12 +95,12 @@ function RechercheContent() {
       <p className="text-gray-500 mb-8">Trouvez les pièces compatibles avec votre véhicule</p>
 
       {/* Tabs */}
-      <div className="flex gap-2 mb-8">
+      <div className="flex flex-col md:flex-row gap-2 mb-8">
         {(['plaque', 'marque'] as const).map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`flex-1 py-3 px-4 rounded-xl font-semibold text-sm transition-colors ${
+            className={`w-full md:flex-1 py-3 px-4 rounded-xl font-semibold text-sm transition-colors ${
               activeTab === tab
                 ? 'bg-[#f5c200] text-black shadow'
                 : 'bg-white text-gray-600 border border-gray-200 hover:border-[#f5c200]'
@@ -118,19 +118,19 @@ function RechercheContent() {
             <Car className="h-5 w-5 text-[#f5c200]" />
             Recherche par plaque tunisienne
           </h2>
-          <form onSubmit={handlePlateLookup} className="flex gap-2">
+          <form onSubmit={handlePlateLookup} className="flex flex-col md:flex-row gap-3 md:gap-2">
             <input
               type="text"
               value={plate}
               onChange={(e) => setPlate(e.target.value)}
               placeholder="Ex: 123 تونس 456"
-              className="flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
+              className="w-full md:flex-1 px-4 py-3 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#f5c200]"
               dir="rtl"
             />
             <button
               type="submit"
               disabled={plateLoading || !plate.trim()}
-              className="bg-[#f5c200] text-black px-6 py-3 rounded-lg font-medium hover:bg-yellow-500 transition-colors disabled:opacity-50 flex items-center gap-2"
+              className="w-full md:w-auto bg-[#f5c200] text-black px-6 py-3 rounded-lg font-medium hover:bg-yellow-500 transition-colors disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {plateLoading ? (
                 <span className="animate-spin">⏳</span>
@@ -247,7 +247,7 @@ function RechercheContent() {
           </div>
 
           {marqueSearchUrl && (
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col gap-3">
               <Link
                 href={marqueSearchUrl}
                 className="w-full flex items-center justify-center gap-2 bg-[#f5c200] text-black py-3 rounded-lg font-bold hover:bg-yellow-500 transition-colors"
@@ -255,6 +255,24 @@ function RechercheContent() {
                 <Search className="h-5 w-5" />
                 Voir les pièces pour {selectedMake} {selectedModel} {selectedYear}
               </Link>
+              {/* Raccourci TecDoc : catalogue freinage avec cross-ref OEM */}
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { cat: 'freinage', label: 'Freinage' },
+                  { cat: 'filtres', label: 'Filtres' },
+                  { cat: 'suspension', label: 'Suspension' },
+                  { cat: 'moteur', label: 'Moteur' },
+                ].map(({ cat, label }) => (
+                  <Link
+                    key={cat}
+                    href={`/catalogue?marque=${encodeURIComponent(selectedMake)}&modele=${encodeURIComponent(selectedModel)}&annee=${selectedYear}&categorie=${cat}`}
+                    className="flex items-center justify-center gap-1.5 border border-gray-200 text-gray-700 py-2.5 rounded-lg text-sm font-medium hover:border-[#f5c200] hover:text-black transition-colors"
+                  >
+                    <span className="text-[10px] bg-black text-white px-1 py-0.5 rounded font-bold">TD</span>
+                    {label}
+                  </Link>
+                ))}
+              </div>
             </div>
           )}
         </div>
