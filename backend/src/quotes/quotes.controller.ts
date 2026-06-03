@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Query, UseGuards } from '@nestjs/common'
+import { Controller, Get, Post, Body, Query, Param, UseGuards } from '@nestjs/common'
 import { ApiTags, ApiSecurity } from '@nestjs/swagger'
 import { QuotesService } from './quotes.service'
 import { ApiKeyGuard } from '../auth/guards/api-key.guard'
@@ -18,5 +18,12 @@ export class QuotesController {
   @UseGuards(ApiKeyGuard)
   findAll(@Query('page') page?: string) {
     return this.service.findAll(page ? parseInt(page) : 1)
+  }
+
+  @Get('my/:userId')
+  @ApiSecurity('api-key')
+  @UseGuards(ApiKeyGuard)
+  findByUser(@Param('userId') userId: string) {
+    return this.service.findByUser(userId)
   }
 }

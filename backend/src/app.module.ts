@@ -18,6 +18,7 @@ import { QuotesModule } from './quotes/quotes.module'
 import { TecdocModule } from './tecdoc/tecdoc.module'
 import { StockModule } from './stock/stock.module'
 import { SyncModule } from './sync/sync.module'
+import { MailModule } from './mail/mail.module'
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { SyncModule } from './sync/sync.module'
     TecdocModule,
     StockModule,
     SyncModule,
+    MailModule,
   ],
   controllers: [AppController],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],

@@ -26,6 +26,13 @@ export class UsersController {
     return this.service.changeRole(id, role, callerRole || 'CLIENT')
   }
 
+  @Patch(':id/validate-pro')
+  @ApiSecurity('api-key')
+  @UseGuards(ApiKeyGuard)
+  validatePro(@Param('id') id: string) {
+    return this.service.validatePro(id)
+  }
+
   @Post('register')
   register(@Body() body: any) {
     return this.service.register(body)

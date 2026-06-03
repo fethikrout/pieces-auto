@@ -4,6 +4,7 @@ import { authOptions } from '@/lib/auth'
 import Link from 'next/link'
 import { Users } from 'lucide-react'
 import RoleSelector from './RoleSelector'
+import ValidateProButton from './ValidateProButton'
 
 export const metadata = { title: 'Utilisateurs — Admin' }
 
@@ -114,7 +115,7 @@ export default async function AdminClientsPage({
                       roleColors={ROLE_COLORS}
                     />
                     {user.role === 'PRO' && !user.isProValidated && (
-                      <div className="text-xs text-orange-500 mt-0.5">non validé</div>
+                      <ValidateProButton userId={user.id} />
                     )}
                   </td>
                   <td className="px-4 py-3 text-center font-medium text-gray-700">

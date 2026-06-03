@@ -1,4 +1,4 @@
 import { NextRequest } from 'next/server'
-import { publicProxy } from '@/lib/backend'
+import { sessionProxy } from '@/lib/backend'
 
-export const POST = (req: NextRequest) => publicProxy('POST', '/quotes', req)
+export const POST = (req: NextRequest) => sessionProxy('POST', '/quotes', req)

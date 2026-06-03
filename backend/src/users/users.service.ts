@@ -1,12 +1,13 @@
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { MailService } from '../mail/mail.service'
 import * as bcrypt from 'bcryptjs'
 
 const ALLOWED_ROLES = ['CLIENT', 'PRO', 'ADMIN', 'WEBMASTER']
 
 @Injectable()
 export class UsersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private mail: MailService) {}
 
   async findAll(page = 1, limit = 20, search?: string) {
     const where: any = {}
@@ -43,6 +44,21 @@ export class UsersService {
       data: { role: newRole as any },
       select: { id: true, name: true, email: true, role: true },
     })
+  }
+
+  async validatePro(id: string) {
+    const user = await this.prisma.user.findUnique({ where: { id } })
+    if (!user) throw new NotFoundException(`User ${id} not found`)
+    if (user.role !== 'PRO') throw new BadRequestException('L\'utilisateur doit avoir le rôle PRO')
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: { isProValidated: true },
+      select: { id: true, name: true, email: true, role: true, isProValidated: true },
+    })
+
+    this.mail.sendProValidated(updated.email, updated.name || 'Professionnel').catch(() => {})
+    return updated
   }
 
   async register(data: { name: string; email: string; password: string; phone?: string; role?: string }) {

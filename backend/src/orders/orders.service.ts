@@ -1,5 +1,6 @@
 import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common'
 import { PrismaService } from '../prisma/prisma.service'
+import { MailService } from '../mail/mail.service'
 import { Prisma } from '@prisma/client'
 
 export interface CreateOrderDto {
@@ -16,7 +17,7 @@ export interface CreateOrderDto {
 
 @Injectable()
 export class OrdersService {
-  constructor(private prisma: PrismaService) {}
+  constructor(private prisma: PrismaService, private mail: MailService) {}
 
   async findAll(page = 1, limit = 20, status?: string, search?: string) {
     const where: Prisma.OrderWhereInput = {}
@@ -53,14 +54,19 @@ export class OrdersService {
   async create(dto: CreateOrderDto) {
     if (!dto.items?.length) throw new BadRequestException('Panier vide')
 
-    // Vérifier si l'utilisateur est PRO
+    // Vérifier si l'utilisateur est PRO validé
     let isPro = false
+    let userEmail: string | undefined
     if (dto.userId) {
       const user = await this.prisma.user.findUnique({
         where: { id: dto.userId },
-        select: { role: true },
+        select: { role: true, isProValidated: true, email: true },
       })
-      isPro = user?.role === 'PRO' || user?.role === 'ADMIN' || user?.role === 'WEBMASTER'
+      userEmail = user?.email
+      isPro =
+        (user?.role === 'PRO' && user?.isProValidated === true) ||
+        user?.role === 'ADMIN' ||
+        user?.role === 'WEBMASTER'
     }
 
     const productIds = dto.items.map((i) => i.productId)
@@ -75,17 +81,18 @@ export class OrdersService {
       if (product.stockQty < item.qty) throw new BadRequestException(`Stock insuffisant: ${product.name}`)
 
       // Priorité : tarif PRO > promo particuliers > prix normal
-      const useProPrice   = isPro && product.isProPromo && product.priceProHt
-      const usePromoPrice = !useProPrice && (product as any).isPromo && (product as any).promoPriceHt
+      const p = product as any
+      const useProPrice   = isPro && p.isProPromo && p.priceProHt
+      const usePromoPrice = !useProPrice && p.isPromo && p.promoPriceHt
 
       const unitPriceHt = useProPrice
-        ? product.priceProHt!
+        ? p.priceProHt
         : usePromoPrice
-        ? (product as any).promoPriceHt
+        ? p.promoPriceHt
         : product.priceHt
 
       const unitPrice = useProPrice
-        ? Number(product.priceProHt) * VAT
+        ? Number(p.priceProHt) * VAT
         : usePromoPrice
         ? Number((product as any).promoPriceHt) * VAT
         : Number(product.priceTtc)
@@ -125,6 +132,17 @@ export class OrdersService {
         }),
       ),
     )
+
+    // Envoi email de confirmation
+    const toEmail = userEmail || dto.guestEmail
+    if (toEmail) {
+      const orderRef = order.id.slice(-8).toUpperCase()
+      const emailItems = orderItems.map((item) => {
+        const product = products.find((p) => p.id === item.productId)
+        return { name: product?.name || item.productId, qty: item.qty, unitPrice: Number(item.unitPrice) }
+      })
+      this.mail.sendOrderConfirmation(toEmail, orderRef, totalTtc, emailItems).catch(() => {})
+    }
 
     return { orderId: order.id }
   }
